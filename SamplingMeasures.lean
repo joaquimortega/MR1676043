@@ -11,3 +11,7 @@ import SamplingMeasures.Carleson
 import SamplingMeasures.Grid
 import SamplingMeasures.Discretization
 import SamplingMeasures.Sufficiency
+import SamplingMeasures.Profile
+import SamplingMeasures.Necessity
+import SamplingMeasures.GridNecessity
+import SamplingMeasures.GridSufficiency
