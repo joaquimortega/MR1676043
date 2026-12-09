@@ -7,3 +7,7 @@ import SamplingMeasures.Defs
 import SamplingMeasures.Bridge
 import SamplingMeasures.LocalEstimates
 import SamplingMeasures.Counterexample
+import SamplingMeasures.Carleson
+import SamplingMeasures.Grid
+import SamplingMeasures.Discretization
+import SamplingMeasures.Sufficiency
