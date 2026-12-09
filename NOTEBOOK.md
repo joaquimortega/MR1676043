@@ -78,7 +78,12 @@ are proved.
 
 **Grid form** (`SM.sampling_measure_iff_grid`): `μ` is a sampling measure if and only if
 `μ(D(z,1)) ≤ C` for all `z` and there is an `r > 0` such that **for every grid** made out of
-squares of side-length `r` there are an integer `N > 0` and a `δ > 0` with (1).
+squares of side-length `r` there are an integer `N > 0` and a `δ > 0` with (1). Formally,
+"every grid" means every translate of the axis-parallel grid of side `r`, and `N`, `δ` may depend
+on the translate. Rotated grids give an equivalent condition (rotate the whole problem: `φ ∘ ρ`
+is a weight with the same bounds), but this is not formalized. The stronger reading with `N` and
+`δ` uniform over all translates is not claimed: its "only if" would need `N` independent of the
+position, which the proof does not give (`δ` is independent of it).
 Moreover, if `μ` is sampling then this holds for every `r ≤ r₀` and with `δ` independent of the
 position of the grid (`SM.densityCondition_of_isSamplingMeasure`; this is the paper's argument of
 pp. 564–565).
@@ -114,8 +119,9 @@ The Lemma is said to be "proved in [OS98]". Lemma 1 of [OS98] has the global nor
 `∫_{D(z,1)} |f|^p e^{-pφ}` used here is what the proof in [OS98] gives, and it is the form needed
 for the Fubini arguments of pp. 563–565. It is proved here (`SM.lemma_pointwise`,
 `SM.lemma_lipschitz`, `SM.lemma_grad`) from the local estimates of the formalization of [OS98].
-The gradient makes sense where `φ` is differentiable; the formal statement is a Lipschitz
-estimate, valid for every `φ` with `m ≤ Δφ ≤ M` and at zeros of `f`.
+Since `Δφ` is bounded, `φ` is `C¹` (indeed `C^{1,α}`), so the gradient of `|f|^p e^{-pφ}` exists
+except at the zeros of `f` when `p = 1`; the formal statement is a Lipschitz estimate, valid
+for every `φ` with `m ≤ Δφ ≤ M` and also at the zeros of `f`.
 The constants depend only on `M` and `p`, and `f ∈ 𝓕^p_φ` is not needed (the estimates are local:
 `f` entire suffices). The hypothesis `f(z) ≠ 0` of the gradient inequality is superfluous for
 `p > 1` and is needed only at the zeros of `f` when `p = 1`; in the formal statement
@@ -213,7 +219,8 @@ direction (N-01).
 "A measurable set `E ⊂ ℂ` satisfies `∫_ℂ F dm ≲ ∫_E F dm` … if and only if `E` is relatively
 dense": measurability of `E` is never used when `|E ∩ D(z,R)|` is read as Lebesgue outer measure
 (all the sets that are measured are squares, blocks and discs intersected with `E`), so the
-formal statement (`SM.corollary_JPR`) holds for every `E ⊆ ℂ`. "The following corollary is a
+formal statement (`SM.corollary_JPR`) holds for every `E ⊆ ℂ`. (For a non-measurable `E` both
+sides are those of a measurable hull of `E`, so nothing is gained or lost.) "The following corollary is a
 direct consequence of the theorem": it is, for the corrected (grid) form of N-02. If
 `|E ∩ D(z,R)| ≥ β` for all `z`, take `r = min(1, β/(M(2R+1)²))`, `N = ⌈2R/r⌉`, `δ = β/(2N²)`:
 every big square `S` contains a disc of radius `R`, the light little squares carry at most
