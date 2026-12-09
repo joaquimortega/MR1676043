@@ -27,6 +27,10 @@ log: approved changes of frozen statements). Classification: **E** error, **G** 
 | N-12 | 564–565 | C | The discretization error, and where the disc must be centred |
 | N-13 | 561 | C | Half-open squares; big squares at every vertex of the grid |
 | N-14 | 562 | C | The remark on small `r` and big `N` |
+| N-15 | 562 | C | The Corollary holds for every set `E`; it is a direct consequence of the corrected Theorem |
+| N-16 | 562 | C | "We can also pick an arbitrary big `N`": every multiple of `N`, not every `N' ≥ N` |
+| N-17 | 562, 566 | T | References: Janson–Peetre–Rochberg; Logvinenko and Sereda |
+| N-18 | 562 | C | The strip remark |
 
 ## N-01 (E). The "if" direction of the Theorem (p. 561) is false as printed
 
@@ -201,4 +205,41 @@ vertices (a square of mass `≥ δ` contains one of the `n²` subsquares with ma
 be increased because the big squares of the fine grid are not unions of big squares of the coarse
 one). The remark is not formalized: it cannot be used to make `r` small in the proof of the "if"
 direction (N-01).
+
+## N-15 (C). p. 562: the Corollary
+
+"A measurable set `E ⊂ ℂ` satisfies `∫_ℂ F dm ≲ ∫_E F dm` … if and only if `E` is relatively
+dense": measurability of `E` is never used when `|E ∩ D(z,R)|` is read as Lebesgue outer measure
+(all the sets that are measured are squares, blocks and discs intersected with `E`), so the
+formal statement (`SM.corollary_JPR`) holds for every `E ⊆ ℂ`. "The following corollary is a
+direct consequence of the theorem": it is, for the corrected (grid) form of N-02. If
+`|E ∩ D(z,R)| ≥ β` for all `z`, take `r = min(1, β/(M(2R+1)²))`, `N = ⌈2R/r⌉`, `δ = β/(2N²)`:
+every big square `S` contains a disc of radius `R`, the light little squares carry at most
+`N²δ = β/2` of `|E ∩ S|`, so `n(S) ≥ β/(2r²)` and `n(S)/∫_S Δφ ≥ 1/2 > 1/(2π)` for every grid of
+side `r`. Conversely, (1) for one grid puts a little square with `|E ∩ s| ≥ δ` in every big
+square, so `E` is relatively dense.
+
+## N-16 (C). p. 562: "We can also pick an arbitrary big `N`"
+
+(1) for `N` implies (1) for every multiple of `N` (a big square of side `kNr` is a union of `k²`
+big squares of side `Nr`, and `n` and `∫ Δφ` are additive), and for every sufficiently large
+`N'`, but not for every `N' ≥ N`. Example: `φ = |z|²`, the unit grid, `μ` with mass `1` in every
+little square except those with both indices even. For `N = 2`, `n(S)/∫_S Δφ ≥ 3/16 > 1/(2π)`; for
+`N = 3` a big square with four "even" little squares has `n(S)/∫_S Δφ = 5/36 < 1/(2π)`.
+
+## N-17 (T). pp. 562, 566: references
+
+"by Janson and Peetre in the Fock space [JPR87]": [JPR87] is Janson, Peetre and Rochberg (as in
+the title of the Corollary). The reference [VL74] is printed "Y. F. Sereda and V. N. Logvinenko",
+while the text says "Logvinenko and Sereda" and the label is VL; the authors are V. N. Logvinenko
+and Yu. F. Sereda.
+
+## N-18 (C). p. 562: the strip remark
+
+"if we have a sampling measure `μ` and we alter it by erasing its mass on an arbitrary big strip
+it will remain a sampling measure": true for every strip of finite width in any direction
+(`SM.isSamplingMeasure_restrict_compl_strip`), but it rests on the sufficiency of the density
+condition, i.e. on the corrected Theorem (N-01, N-02). In the sequence form the proof is short:
+remove from `Γ` the points within distance `1` of the strip; a uniformly separated sequence has
+`O(R)` points in `D(z,R)` within a strip of fixed width, which does not change its lower density.
 
