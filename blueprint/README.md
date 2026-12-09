@@ -22,8 +22,9 @@ A measure `μ` is *sampling* if `K⁻¹ ‖f‖^p ≤ ∫ F dμ ≤ K ‖f‖^p`
 | `μ(D(z,1)) ≤ C` ⟺ Carleson inequality (p. 563), with the Carleson constant `≲ sup_z μ(D(z,1))` | proved | `isCarlesonMeasure_iff`, `weightedIntegral_le_of_ball_le` |
 | Theorem (p. 561), "only if": a sampling measure satisfies `μ(D(z,1)) ≤ C` and the density condition (1) | proved, for every grid of small side | `densityCondition_of_isSamplingMeasure` |
 | Theorem (p. 561), "if" | **false as printed** (N-01): counterexample | `printed_theorem_false` |
-| Corrected Theorem (N-02): `μ` sampling ⟺ `sup_z μ(D(z,1)) < ∞` and there is a uniformly separated `Γ` with `D⁻_φ(Γ) > 1/(2π)` and `inf_{γ ∈ Γ} μ(D(γ, η)) > 0` for every `η > 0` | proved | `sampling_measure_iff` |
-| Corollary (Janson–Peetre–Rochberg, p. 562) | proved (from the corrected Theorem) | `corollary_JPR` |
+| Corrected Theorem, grid form (N-02): the printed Theorem with "for every grid of side `r`" in place of "a grid" | proved | `sampling_measure_iff_grid` |
+| Corrected Theorem, sequence form (N-02): `μ` sampling ⟺ `sup_z μ(D(z,1)) < ∞` and there is a uniformly separated `Γ` with `D⁻_φ(Γ) > 1/(2π)` and `inf_{γ ∈ Γ} μ(D(γ, η)) > 0` for every `η > 0` | proved | `sampling_measure_iff` |
+| Corollary (Janson–Peetre–Rochberg, p. 562) | proved (a direct consequence of the corrected Theorem, grid form) | `corollary_JPR` |
 | Remark p. 562: erasing the mass on a strip keeps a sampling measure sampling | proved | `isSamplingMeasure_restrict_compl_strip` |
 | Remark p. 562: (1) for some `r, N, δ` ⟹ (1) for arbitrarily small `r`, arbitrarily big `N` | not formalized (true for aligned refinements, but not used: it cannot repair the "if" direction) | — |
 | Paley–Wiener, Bergman and several-variables analogues (pp. 560, 562) | not formalized (prose claims without statements) | — |
@@ -41,9 +42,21 @@ implicit constant is the sampling constant of `μ₁*`, which depends on `r`, so
 
 ### N-02: the corrected Theorem
 
-`μ` is sampling iff (a) `sup_z μ(D(z,1)) < ∞` and (b) there is a uniformly separated `Γ` with
-`D⁻_φ(Γ) > 1/(2π)` such that for every `η > 0`, `inf_{γ ∈ Γ} μ(D(γ, η)) > 0`. Proofs: §4 (M05,
-M06).
+The printed statement is false only because the grid is existentially quantified
+(`reviews/rv0_counterexample.md`, §§1.4–1.5). Two correct statements are formalized.
+
+**Grid form** (the printed Theorem with one word changed). `μ` is sampling iff
+(i) `sup_z μ(D(z,1)) < ∞` and (ii′) there is `r > 0` such that for *every* grid of squares of side
+`r` (every translate) there are `N` and `δ > 0` with (1). Moreover, if `μ` is sampling then (ii′)
+holds for every sufficiently small `r` (this is the paper's "only if" argument, pp. 564–565), with
+`δ` independent of the position of the grid.
+
+**Sequence form.** `μ` is sampling iff (a) `sup_z μ(D(z,1)) < ∞` and (b) there is a uniformly
+separated `Γ` with `D⁻_φ(Γ) > 1/(2π)` such that for every `η > 0`, `inf_{γ ∈ Γ} μ(D(γ, η)) > 0`.
+
+Logical structure: (b) ⟹ sampling (M05, Theorem A + stability of sampling sums);
+sampling ⟹ (b) (M06); sampling ⟹ (ii′) for all small `r` (M08, the paper's argument);
+(ii′) for one `r` ⟹ (b) (M09, averaging over the translates of the grid).
 
 ## 2. Conventions (binding)
 
@@ -80,10 +93,12 @@ M06).
 | M02 | `LocalEstimates.lean` | the Lemma of p. 563 | M00, M01, `BD` |
 | M03 | `Carleson.lean` | Fubini bound, Carleson measures (p. 563) | M00–M02 |
 | M04 | `Grid.lean`, `Discretization.lean` | geometry of the grid; discretization of a measure on a grid (pp. 564–565) | M00–M03 |
-| M05 | `Sufficiency.lean` | corrected Theorem, "if" | M01–M03 |
-| M06 | `Necessity.lean`, `GridNecessity.lean` | corrected Theorem, "only if"; necessity of (1) | M01–M04 |
+| M05 | `Profile.lean`, `Sufficiency.lean` | points where `μ` has mass at all scales; sequence form, "if" | M01–M04 |
+| M06 | `Necessity.lean` | sequence form, "only if"; `sampling_measure_iff` | M01–M05 |
 | M07 | `Counterexample.lean` | N-01 | M01 |
-| M08 | `Corollary.lean`, `Strip.lean`, `Main.lean` | Corollary, strip remark, assembly | M05, M06 |
+| M08 | `GridNecessity.lean` | necessity of (1) for every grid of small side (pp. 564–565) | M01–M04 |
+| M09 | `GridSufficiency.lean` | (1) for every translate of one grid ⟹ (b); `sampling_measure_iff_grid` | M04, M05, M08 |
+| M10 | `Corollary.lean`, `Strip.lean`, `Main.lean` | Corollary, strip remark, assembly | M06, M09 |
 
 ## 4. Pinned statements
 
@@ -220,25 +235,59 @@ theorem abs_weightedIntegral_sub_tsum_le (M p : ℝ) (hM : 0 < M) (hp : 1 ≤ p)
 (The author of M04 may adjust the exact form of this statement — it is an interface for M06 only
 — provided M06's author is told; main results below are not adjustable.)
 
-### M05–M08: main results
+### M05 (`Profile.lean`, `Sufficiency.lean`)
 
 ```lean
-/-- **Corrected Theorem** (N-02). -/
+/-- The union of the *light* dyadic squares: the squares of side `2^{-k}`, `k ≥ 0`, of the grids
+with a vertex at `0`, whose `μ`-mass is `< ε 8^{-k}`. -/
+def lightUnion (μ : Measure ℂ) (ε : ℝ) : Set ℂ :=
+  ⋃ (k : ℕ) (j : ℤ) (l : ℤ)
+    (_ : μ (gridSquare ((1 / 2 : ℝ) ^ k) 0 j l) < ENNReal.ofReal (ε * (1 / 8 : ℝ) ^ k)),
+    gridSquare ((1 / 2 : ℝ) ^ k) 0 j l
+
+theorem measurableSet_lightUnion (μ : Measure ℂ) (ε : ℝ) : MeasurableSet (lightUnion μ ε)
+
+/-- The light squares carry little mass: `μ(L ∩ D(w,1)) ≤ 18 ε` (at most `9 · 4^k` squares of
+level `k` meet a unit disc). -/
+theorem measure_lightUnion_inter_ball_le (μ : Measure ℂ) (ε : ℝ) (w : ℂ) :
+    μ (lightUnion μ ε ∩ ball w 1) ≤ ENNReal.ofReal (18 * ε)
+
+/-- Outside the light squares `μ` has mass at every scale, uniformly. -/
+theorem exists_le_measure_ball_of_notMem_lightUnion (μ : Measure ℂ) {ε : ℝ} (hε : 0 < ε)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ z : ℂ, z ∉ lightUnion μ ε → ENNReal.ofReal δ ≤ μ (ball z η)
+
+/-- **Corrected Theorem, sequence form, "if"** (N-02). -/
+theorem isSamplingMeasure_of_concentration {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {μ : Measure ℂ} {C : ℝ≥0}
+    (hC : ∀ z : ℂ, μ (ball z 1) ≤ C) {Γ : Set ℂ} (hsep : IsSeparated Γ)
+    (hdens : criticalDensity < lowerDensity ν Γ)
+    (hconc : ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Γ, ENNReal.ofReal δ ≤ μ (ball γ η)) :
+    IsSamplingMeasure φ p μ
+```
+
+### M06 (`Necessity.lean`)
+
+```lean
+/-- **Corrected Theorem, sequence form, "only if"** (N-02). -/
+theorem exists_concentration_of_isSamplingMeasure {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {μ : Measure ℂ}
+    (hμ : IsSamplingMeasure φ p μ) :
+    ∃ Γ : Set ℂ, IsSeparated Γ ∧ criticalDensity < lowerDensity ν Γ ∧
+      ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Γ, ENNReal.ofReal δ ≤ μ (ball γ η)
+
+/-- **Corrected Theorem, sequence form** (N-02). -/
 theorem sampling_measure_iff {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) (μ : Measure ℂ) :
     IsSamplingMeasure φ p μ ↔
       (∃ C : ℝ≥0, ∀ z : ℂ, μ (ball z 1) ≤ C) ∧
         ∃ Γ : Set ℂ, IsSeparated Γ ∧ criticalDensity < lowerDensity ν Γ ∧
           ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Γ, ENNReal.ofReal δ ≤ μ (ball γ η)
+```
 
-/-- **Theorem (p. 561), "only if"**: necessity of the density condition (1), for every grid of
-small side. -/
-theorem densityCondition_of_isSamplingMeasure {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
-    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {μ : Measure ℂ}
-    (hμ : IsSamplingMeasure φ p μ) :
-    ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r ≤ r₀ → ∃ δ : ℝ, 0 < δ ∧ ∀ z₀ : ℂ,
-      ∃ N : ℕ, 0 < N ∧ DensityCondition ν μ r z₀ N δ
+### M07 (`Counterexample.lean`)
 
+```lean
 /-- The classical Bargmann–Fock weight `φ = |z|²`: `Δφ = 4`. -/
 theorem isBoundedLapWeight_normSq :
     IsBoundedLapWeight (fun z : ℂ ↦ ‖z‖ ^ 2) ((4 : ℝ≥0∞) • volume) 4 4
@@ -248,7 +297,42 @@ theorem printed_theorem_false :
     ∃ μ : Measure ℂ, (∃ C : ℝ≥0, ∀ z : ℂ, μ (ball z 1) ≤ C) ∧
       DensityCondition ((4 : ℝ≥0∞) • volume) μ 1 0 1 1 ∧
       ∀ p : ℝ, 1 ≤ p → ¬ IsSamplingMeasure (fun z : ℂ ↦ ‖z‖ ^ 2) p μ
+```
 
+### M08 (`GridNecessity.lean`)
+
+```lean
+/-- **Theorem (p. 561), "only if"**: necessity of the density condition (1), for every grid of
+small side, with `δ` independent of the position of the grid. -/
+theorem densityCondition_of_isSamplingMeasure {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {μ : Measure ℂ}
+    (hμ : IsSamplingMeasure φ p μ) :
+    ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r ≤ r₀ → ∃ δ : ℝ, 0 < δ ∧ ∀ z₀ : ℂ,
+      ∃ N : ℕ, 0 < N ∧ DensityCondition ν μ r z₀ N δ
+```
+
+### M09 (`GridSufficiency.lean`)
+
+```lean
+/-- (1) for every translate of the grid of side `r` implies that `μ` is sampling. -/
+theorem isSamplingMeasure_of_forall_densityCondition {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {μ : Measure ℂ} {C : ℝ≥0}
+    (hC : ∀ z : ℂ, μ (ball z 1) ≤ C) {r : ℝ} (hr : 0 < r)
+    (h : ∀ z₀ : ℂ, ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ DensityCondition ν μ r z₀ N δ) :
+    IsSamplingMeasure φ p μ
+
+/-- **Corrected Theorem, grid form** (N-02): the Theorem of p. 561 with "for every grid of side
+`r`" in place of "a grid". -/
+theorem sampling_measure_iff_grid {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) (μ : Measure ℂ) :
+    IsSamplingMeasure φ p μ ↔
+      (∃ C : ℝ≥0, ∀ z : ℂ, μ (ball z 1) ≤ C) ∧
+        ∃ r : ℝ, 0 < r ∧ ∀ z₀ : ℂ, ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ DensityCondition ν μ r z₀ N δ
+```
+
+### M10 (`Corollary.lean`, `Strip.lean`, `Main.lean`)
+
+```lean
 /-- **Corollary** (Janson–Peetre–Rochberg, p. 562). -/
 theorem corollary_JPR {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {E : Set ℂ} (hE : MeasurableSet E) :
@@ -261,25 +345,34 @@ theorem isSamplingMeasure_restrict_compl_strip {φ : ℂ → ℝ} {ν : Measure 
     IsSamplingMeasure φ p (μ.restrict (strip u c W)ᶜ)
 ```
 
-The proofs of M05–M08 are in the module documents; the mathematical outline, checked by an
-independent referee (`reviews/rv0_counterexample.md`), is:
+### Proof outlines (checked by an independent referee, `reviews/rv0_counterexample.md`)
 
-* **Sufficiency (M05).** Upper inequality: `weightedIntegral_le_of_ball_le`. Lower: `theoremA`
-  makes `Γ` a sampling sequence, `∑_Γ F(γ) ≥ K⁻¹ ‖f‖^p`; with `C` from `oscillation_sum` choose
-  `η₁ < sep/2`, `η₁ ≤ 1/2`, `C η₁ ≤ 1/(2K)`, `δ₁ ≤ μ(ball γ η₁)` for all `γ`; let `q γ` minimise
-  `F` on `closedBall γ η₁`. The closed balls are disjoint, hence
+* **M05, sufficiency of (b)** (rv0 §2). Upper inequality: `weightedIntegral_le_of_ball_le`. Lower:
+  `theoremA` makes `Γ` a sampling sequence, `∑_Γ F(γ) ≥ K⁻¹ ‖f‖^p`; with `C` from
+  `oscillation_sum` choose `η₁ < sep/2`, `η₁ ≤ 1/2`, `C η₁ ≤ 1/(2K)`, `δ₁ ≤ μ(ball γ η₁)` for all
+  `γ`; let `q γ` minimise `F` on `closedBall γ η₁`. The closed balls are disjoint, hence
   `∫ F dμ ≥ ∑_γ μ(closedBall γ η₁) F(q γ) ≥ δ₁ (∑_γ F(γ) − C η₁ ‖f‖^p) ≥ δ₁/(2K) ‖f‖^p`.
-* **Necessity (M06).** `μ(D(z,1)) ≤ C` from `isCarlesonMeasure_iff`. Dyadic grids of side
-  `2^{-k}`, `k ≥ 0`, with common vertex `0`; a level-`k` square is *light* if its mass is
-  `< ε 8^{-k}`; `L` = union of all light squares, `P = Lᶜ`. Then `μ(L ∩ D(w,1)) ≤ c ε`, so for small
-  `ε` the measure `μ.restrict P` still satisfies the lower inequality with constant `2K`, and every
-  `z ∈ P` has `μ(closedBall z (√2 2^{-k})) ≥ ε 8^{-k}` for all `k`. On a grid of small side `σ` pick
-  `p_s ∈ P ∩ s` in every square `s` meeting `P`; by the discretization lemma `Γ₀ = {p_s}` is a
-  sampling sequence; `theoremA` gives a separated `Γ ⊆ Γ₀ ⊆ P` with `D⁻(Γ) > 1/(2π)`.
-* **Necessity of (1) (M06, pp. 564–565).** Heavy/light splitting at scale `r` and threshold
-  `δ = c r²`, discretization at the centres, `theoremA`, and disc density ⟹ square counts.
-* **Counterexample (M07).** N-01, using only the "only if" part of `theoremA`.
-* **Corollary and strip (M08).** From `sampling_measure_iff`.
+* **M06, necessity of (b)** (rv0 §3). `μ(D(z,1)) ≤ C` from `isCarlesonMeasure_iff`. With `ε` small,
+  `μ.restrict (lightUnion μ ε)ᶜ` still satisfies the lower inequality with constant `2K`. On a grid
+  of small side `σ` pick `p_s ∈ s ∖ lightUnion μ ε` in every square `s` that has such a point; by the
+  discretization lemma `Γ₀ = {p_s}` is a sampling sequence; `theoremA` gives a separated
+  `Γ ⊆ Γ₀` with `D⁻(Γ) > 1/(2π)`, and `exists_le_measure_ball_of_notMem_lightUnion` gives (b).
+* **M08, necessity of (1)** (rv0 §6; paper pp. 564–565). Heavy/light splitting at scale `r` and
+  threshold `δ = c r²`, discretization at the centres, `theoremA`, and disc density ⟹ square counts
+  by averaging over the centres of the discs (Tonelli).
+* **M09, (ii′) ⟹ (b)** (rv0 §1.5, simplified). Common parameters: the sets
+  `A_n = {t : (1) holds for the grid at t with N = n!, δ = 1/n and margin 1 + 1/n}` cover the
+  square `[0,r)²`, so one of them has positive outer measure `a`. `Γ_σ` = a maximal `σ`-separated
+  subset of `(lightUnion μ ε)ᶜ`, `ε` small with respect to `δ`. For a block `S` and `t ∈ A_n`:
+  `n_t(S_t) ≤ #(Γ_σ ∩ S⁺) + 3 #{γ ∈ Γ_σ ∩ S⁺ within σ of a line of the grid at t}`; the set of `t`
+  for which a given `γ` is within `σ` of a line has measure `≤ 4σr`, so by Markov some `t ∈ A_n`
+  has few such `γ` once `σ ≪ a τ / r` (no density point is needed). Then squares ⟹ discs.
+* **M07, counterexample** (rv0 §1). Uses only the "only if" part of `theoremA`.
+* **M10.** Corollary, "if": for every grid of side `r`, `δ = β r²/(32R²)`, `N r ≥ 4R`:
+  `n(S) ≥ β N²/(32 R²)`, ratio `≥ β/(32 R² M r²) > 1/(2π)` for `r` small; then
+  `isSamplingMeasure_of_forall_densityCondition`. "Only if": `densityCondition_of_isSamplingMeasure`
+  puts a heavy square in every block. Strip: from `sampling_measure_iff` (remove from `Γ` the points
+  within distance `1` of the strip; the lower density does not change).
 
 ## 5. NOTEBOOK
 
