@@ -212,17 +212,8 @@ theorem IsBoundedLapWeight.toBD {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ
     gcongr
     exact hφ.measure_le E hE
 
--- NOTE (see `blueprint/M01_Bridge.md`, "Requests" item 1): this pinned statement is not provable
--- as it stands, because nothing is assumed on `φ`: for a non-measurable `φ` the left-hand side
--- can hold while `BD.fockNorm` is `∞` (`eLpNorm` of a non-a.e.-measurable function is `∞`).
--- The correct statement is `memFock_iff_bd_of_continuous` below, which is the one used everywhere.
-/-- Membership in `𝓕^p_φ` agrees with that of [OS98]. -/
-theorem memFock_iff_bd {φ : ℂ → ℝ} {p : ℝ} (hp : 1 ≤ p) (f : ℂ → ℂ) :
-    MemFock φ p f ↔ BD.MemFock φ (ENNReal.ofReal p) f := by
-  sorry
-
 /-- Membership in `𝓕^p_φ` agrees with that of [OS98], for a continuous weight. -/
-theorem memFock_iff_bd_of_continuous {φ : ℂ → ℝ} (hφ : Continuous φ) {p : ℝ} (hp : 0 < p)
+theorem memFock_iff_bd {φ : ℂ → ℝ} (hφ : Continuous φ) {p : ℝ} (hp : 0 < p)
     (f : ℂ → ℂ) : MemFock φ p f ↔ BD.MemFock φ (ENNReal.ofReal p) f := by
   refine and_congr_right fun hf ↦ ?_
   rw [weightedIntegral_volume_eq_fockNorm_rpow hφ hp hf.continuous,
@@ -297,7 +288,7 @@ theorem isSamplingSeq_iff_bd {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     have hKp : (K ^ p⁻¹) ^ p = K := by
       rw [← NNReal.rpow_mul, inv_mul_cancel₀ hp0.ne', NNReal.rpow_one]
     refine ⟨K ^ p⁻¹, NNReal.rpow_pos hK, fun f hf ↦ ?_⟩
-    have hf' := (memFock_iff_bd_of_continuous hc hp0 f).2 hf
+    have hf' := (memFock_iff_bd hc hp0 f).2 hf
     obtain ⟨h1, h2⟩ := h f hf'
     rw [weightedIntegral_volume_eq_fockNorm_rpow hc hp0 hf.1.continuous,
       weightedIntegral_countMeasure_eq_seqNorm_rpow φ hp0,
@@ -310,7 +301,7 @@ theorem isSamplingSeq_iff_bd {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     rwa [ENNReal.inv_mul_le_iff (by simpa using (NNReal.rpow_pos hK).ne') (by simp)]
   · rintro ⟨C, hC, h⟩
     refine ⟨C ^ p, NNReal.rpow_pos hC, fun f hf ↦ ?_⟩
-    obtain ⟨h1, h2⟩ := h f ((memFock_iff_bd_of_continuous hc hp0 f).1 hf)
+    obtain ⟨h1, h2⟩ := h f ((memFock_iff_bd hc hp0 f).1 hf)
     have h1' := h1 ENNReal.ofReal_ne_top
     rw [ENNReal.inv_mul_le_iff (by simpa using hC.ne') (by simp)] at h1'
     rw [weightedIntegral_volume_eq_fockNorm_rpow hc hp0 hf.1.continuous,
@@ -347,7 +338,7 @@ theorem exists_peak {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
   obtain ⟨C, -, h⟩ := BD.exists_uniform_peak hφ.toBD (ENNReal.one_le_ofReal.2 hp)
   refine ⟨C ^ p, fun z ↦ ?_⟩
   obtain ⟨f, hf, hfz, hfC⟩ := h z
-  refine ⟨f, (memFock_iff_bd_of_continuous hc hp0 f).2 hf, ?_, ?_⟩
+  refine ⟨f, (memFock_iff_bd hc hp0 f).2 hf, ?_, ?_⟩
   · rw [norm_rpow_mul_exp_eq, hfz, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le,
       ← Real.exp_add, add_neg_cancel, Real.exp_zero, Real.one_rpow]
   · rw [weightedIntegral_volume_eq_fockNorm_rpow hc hp0 hf.1.continuous,
@@ -370,7 +361,7 @@ theorem oscillation_sum {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
   obtain ⟨C, hC, h⟩ := BD.local_oscillation_sum hφ.toBD hσ hsep
     (ENNReal.one_le_ofReal.2 hp) ENNReal.ofReal_ne_top
   refine ⟨C, hC, fun η hη0 hη1 q hq f hf ↦ ?_⟩
-  have := h η hη0 hη1 q hq f ((memFock_iff_bd_of_continuous hc hp0 f).1 hf)
+  have := h η hη0 hη1 q hq f ((memFock_iff_bd hc hp0 f).1 hf)
   rwa [ENNReal.toReal_ofReal hp0.le,
     ← weightedIntegral_volume_eq_fockNorm_rpow hc hp0 hf.1.continuous] at this
 

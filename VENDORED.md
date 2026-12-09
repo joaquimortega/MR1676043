@@ -31,6 +31,8 @@ Laplacian, critical density `1/(2π)`, `p`-th powers of norms, real exponent `p`
   (equation (3.4) of [OS98]);
 - `BD.exists_uniform_peak` — uniform peak functions (the fact, quoted from [BO95] on p. 563, that
   a single point is an interpolating sequence with a uniform constant);
-- `BD.plancherel_polya` and the weight lemmas of `BeurlingDensity/Regularization.lean`.
+- `BD.isBoundedLapWeight_of_contDiff`, `BD.isBoundedLapWeight_quadratic` and the other weight
+  lemmas of `BeurlingDensity/Regularization.lean`; `BD.ennreal_mul_liminf`;
+  `BOC.IsSeparated.countable`.
 
 The vendored libraries are outside the quality pass of this project (they had their own).

@@ -112,7 +112,7 @@ theorem IsBoundedLapWeight.toBD {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ
     (hφ : IsBoundedLapWeight φ ν m M) :
     BD.IsBoundedLapWeight φ ((4 : ℝ≥0∞)⁻¹ • ν) (m / 4) (M / 4)
 
-theorem memFock_iff_bd {φ : ℂ → ℝ} {p : ℝ} (hp : 1 ≤ p) (f : ℂ → ℂ) :
+theorem memFock_iff_bd {φ : ℂ → ℝ} (hφ : Continuous φ) {p : ℝ} (hp : 0 < p) (f : ℂ → ℂ) :
     MemFock φ p f ↔ BD.MemFock φ (ENNReal.ofReal p) f
 
 theorem isSamplingSeq_iff_bd {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
@@ -186,7 +186,7 @@ and `BD.exists_smooth_mollification`.
 /-- Fubini: `∫ (∫_{D(z,1)} G dm) dμ(z) ≤ sup_w μ(D(w,1)) ∫ G dm`. -/
 theorem lintegral_setLIntegral_ball_le {μ : Measure ℂ} {C : ℝ≥0∞} (hC : ∀ z : ℂ, μ (ball z 1) ≤ C)
     {G : ℂ → ℝ≥0∞} (hG : Measurable G) :
-    ∫⁻ z, ∫⁻ w in ball z 1, G w ∂μ ≤ C * ∫⁻ w, G w
+    ∫⁻ z, (∫⁻ w in ball z 1, G w) ∂μ ≤ C * ∫⁻ w, G w
 
 /-- Carleson inequality with constant `≲ sup_z μ(D(z,1))` (p. 563). -/
 theorem weightedIntegral_le_of_ball_le (M p : ℝ) (hM : 0 < M) (hp : 1 ≤ p) :

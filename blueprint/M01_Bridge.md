@@ -29,7 +29,7 @@ point is an interpolating sequence by itself"), and the conventions of p. 559.
   `weightedIntegral_volume_eq_fockNorm_rpow`, `fockNorm_eq_weightedIntegral_rpow`,
   `tsum_eq_seqNorm_rpow`, `weightedIntegral_countMeasure_eq_seqNorm_rpow`,
   `rpow_le_coe_rpow_mul_rpow_iff`.
-* Weights and Fock spaces: `IsBoundedLapWeight.M_pos`, `memFock_iff_bd_of_continuous`.
+* Weights and Fock spaces: `IsBoundedLapWeight.M_pos`, `memFock_iff_bd`.
 * Separation and densities: `isSeparated_iff_bd`, `isFiniteUnionSeparated_iff_bd`,
   `IsSeparated.countable`, `bd_criticalDensity_eq`, `bd_densityQuot_smul`,
   `bd_lowerDensity_smul`, `criticalDensity_lt_lowerDensity_iff_bd`, `lowerDensity_mono`.
@@ -105,9 +105,9 @@ every `φ`, `f`.
   `4⁻¹ • ν` is `Measure.isLocallyFiniteMeasure_smul`; the distributional identity is
   `∫ φ · (Δχ/4) = (1/4) ∫ φ Δχ = (1/4) ∫ χ dν = ∫ χ d(ν/4)` (`integral_smul_measure`); the bounds
   are `ofReal (m/4) = 4⁻¹ · ofReal m` and monotonicity of multiplication.
-* `memFock_iff_bd_of_continuous` — proved: from `weightedIntegral_volume_eq_fockNorm_rpow` and
-  `ENNReal.rpow_lt_top_iff_of_pos`.
-* `memFock_iff_bd` (pinned) — **left `sorry`; not provable** (Requests, item 1).
+* `memFock_iff_bd` (pinned, corrected: `Continuous φ`, `0 < p`) — proved: from
+  `weightedIntegral_volume_eq_fockNorm_rpow` and `ENNReal.rpow_lt_top_iff_of_pos`. The statement
+  first pinned, without a hypothesis on `φ`, is false (Requests, item 1).
 
 ## 5. Separation and densities — all proved
 
@@ -121,7 +121,7 @@ syntactically the same). `bd_criticalDensity_eq`, `bd_densityQuot_smul`, `bd_low
 * `isSamplingSeq_iff_bd` (pinned). With `W = ‖f‖^p_{φ,p} = N^p` (`N = BD.fockNorm`) and
   `S = ∑_Γ F = s^p` (`s = BD.seqNorm`): from `K` take `C = K^{1/p}` (then `S ≤ K W ⟺ s ≤ C N`
   and `K⁻¹ W ≤ S ⟺ N ≤ C s`); from `C` take `K = C^p`. Uses
-  `ENNReal.inv_mul_le_iff`, `rpow_le_coe_rpow_mul_rpow_iff`, `memFock_iff_bd_of_continuous`.
+  `ENNReal.inv_mul_le_iff`, `rpow_le_coe_rpow_mul_rpow_iff`, `memFock_iff_bd`.
 * `theoremA` (pinned): `isSamplingSeq_iff_bd`, `BD.theorem1` for the weight `hφ.toBD` and the
   exponent `ofReal p` (`1 ≤ ofReal p`, `ofReal p ≠ ∞`), and
   `criticalDensity_lt_lowerDensity_iff_bd`.
@@ -258,12 +258,8 @@ theorem IsBoundedLapWeight.toBD {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ
     (hφ : IsBoundedLapWeight φ ν m M) :
     BD.IsBoundedLapWeight φ ((4 : ℝ≥0∞)⁻¹ • ν) (m / 4) (M / 4)
 
-/-- Membership in `𝓕^p_φ` agrees with that of [OS98]. -/
-theorem memFock_iff_bd {φ : ℂ → ℝ} {p : ℝ} (hp : 1 ≤ p) (f : ℂ → ℂ) :
-    MemFock φ p f ↔ BD.MemFock φ (ENNReal.ofReal p) f
-
 /-- Membership in `𝓕^p_φ` agrees with that of [OS98], for a continuous weight. -/
-theorem memFock_iff_bd_of_continuous {φ : ℂ → ℝ} (hφ : Continuous φ) {p : ℝ} (hp : 0 < p)
+theorem memFock_iff_bd {φ : ℂ → ℝ} (hφ : Continuous φ) {p : ℝ} (hp : 0 < p)
     (f : ℂ → ℂ) : MemFock φ p f ↔ BD.MemFock φ (ENNReal.ofReal p) f
 
 /-! ## Separation and densities -/
@@ -422,14 +418,9 @@ theorem oscillation_sum {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
        MemFock φ p f ↔ BD.MemFock φ (ENNReal.ofReal p) f
    ```
 
-   proved by `memFock_iff_bd_of_continuous hφ (by linarith) f` (the companion is stated with
-   `0 < p`). (`Measurable φ` would also suffice; `Continuous φ` is what `IsSubharmonicWeight`
-   provides.) Until the coordinator decides, the file keeps the pinned statement verbatim with
-   `sorry` and a comment, and **no proof uses it**: all the other pinned statements have
-   `IsBoundedLapWeight φ ν m M` among their hypotheses, so continuity is available through
-   `hφ.subharmonic.continuous`, and they are proved through `memFock_iff_bd_of_continuous`.
-   Other modules should call `memFock_iff_bd_of_continuous hφ.subharmonic.continuous`. When the
-   pinned statement is corrected, the companion can be deleted or kept as the `0 < p` version.
+   **Coordinator's decision (2026-12-09):** the unprovable statement was removed and the companion
+   lemma (hypotheses `Continuous φ`, `0 < p`) now carries the name `memFock_iff_bd`; README §4 was
+   updated. Other modules call `memFock_iff_bd hφ.subharmonic.continuous`.
 2. **`VENDORED.md`, "What is used"** (file not owned by this module; not edited). The list
    should also mention the declarations actually called by M01 and M02 that are not in it:
    `BD.ennreal_mul_liminf` (`BeurlingDensity/Regularization/RadialAux.lean`),
