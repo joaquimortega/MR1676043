@@ -7,7 +7,7 @@ Mistakes, gaps, clarifications and possible simplifications found in
 while formalizing it. Page numbers are those of the journal. `F` stands for `|f|^p e^{-pφ}` and
 `‖f‖^p` for `‖f‖^p_{φ,p} = ∫ F dm`. Entries are numbered N-xx (source) and I-xx (implementation
 log: approved changes of frozen statements). Classification: **E** error, **G** gap,
-**C** clarification, **S** simplification.
+**T** typo, **C** clarification, **S** simplification.
 
 ## Summary
 
@@ -19,6 +19,14 @@ log: approved changes of frozen statements). Classification: **E** error, **G** 
 | N-04 | 564 | G | `|F(z) − F(w)| ≲ r ∫_{D(z,1)} F` does not follow from the Lemma as stated |
 | N-05 | 559 | C | `m > 0` is implicit |
 | N-06 | 559, 561 | C | Normalisation of `Δ` and of the critical density |
+| N-07 | 563 | G | Necessity of `μ(D(z,1)) ≤ C`: the sketch needs a fixed radius and a covering |
+| N-08 | 563 | T | `‖f_n‖_{p,φ}` for `‖f_n‖_{φ,p}` |
+| N-09 | 563 | C | The Carleson estimate holds for all entire `f` and all Borel `μ` |
+| N-10 | 565 | T | "`δ < μ₁(s) < C`" should be "`δ ≤ μ₁(s) ≤ C`" |
+| N-11 | 564 | C | The "`𝒪(δ)`" is `16 K δ / r²` |
+| N-12 | 564–565 | C | The discretization error, and where the disc must be centred |
+| N-13 | 561 | C | Half-open squares; big squares at every vertex of the grid |
+| N-14 | 562 | C | The remark on small `r` and big `N` |
 
 ## N-01 (E). The "if" direction of the Theorem (p. 561) is false as printed
 
@@ -87,6 +95,12 @@ density `> 1/(2π)`; then the sequence form applies.
 
 The Corollary (p. 562) is a direct consequence of the grid form, as the paper says.
 
+**Remarks.** (1) In the sequence form the lower inequality `‖f‖^p ≲ ∫ F dμ` follows from (b) alone
+(`SM.isReverseCarlesonMeasure_of_concentration`); `sup_z μ(D(z,1)) < ∞` is used only for the
+Carleson inequality. (2) The proof uses (b) at a single radius `η₁`, but `η₁` depends on `Γ`
+(through its sampling constant and its separation), so "for every `η`" cannot be replaced by a
+radius fixed in advance: this is exactly the circularity of N-01.
+
 ## N-03 (C). The Lemma (p. 563) and Lemma 1 of [OS98]
 
 The Lemma is said to be "proved in [OS98]". Lemma 1 of [OS98] has the global norm on the right
@@ -96,6 +110,11 @@ for the Fubini arguments of pp. 563–565. It is proved here (`SM.lemma_pointwis
 `SM.lemma_lipschitz`, `SM.lemma_grad`) from the local estimates of the formalization of [OS98].
 The gradient makes sense where `φ` is differentiable; the formal statement is a Lipschitz
 estimate, valid for every `φ` with `m ≤ Δφ ≤ M` and at zeros of `f`.
+The constants depend only on `M` and `p`, and `f ∈ 𝓕^p_φ` is not needed (the estimates are local:
+`f` entire suffices). The hypothesis `f(z) ≠ 0` of the gradient inequality is superfluous for
+`p > 1` and is needed only at the zeros of `f` when `p = 1`; in the formal statement
+(`SM.lemma_grad`) no hypothesis is needed, because the derivative of a function that is not
+differentiable at `z` is `0` by convention.
 
 ## N-04 (G). p. 564: the oscillation estimate
 
@@ -118,3 +137,68 @@ Here `Δ` is the standard Laplacian and the critical density is `1/(2π)` (for `
 `Δφ = 4` and the critical number of points per unit area is `2/π`, as in Seip's theorem). In [OS98]
 `Δ` denotes `∂²/∂z∂z̄ = Δ/4` and the critical density is `2/π`. The two agree
 (`SM.theoremA` is derived from `BD.theorem1` through this change of normalisation).
+
+## N-07 (G). p. 563: necessity of `μ(D(z,1)) ≤ C`
+
+"If it did not hold, for any `ε > 0` and `n > 0`, there would be disks `D(z_n, ε)` with
+`μ(D(z_n, ε)) > n`. … Because of the inequality on the gradient in the lemma, the function
+`|f_n|^p e^{-pφ}` is close to 1 in an `ε` neighborhood of `z_n`." Two points are implicit. First,
+passing from discs of radius `1` to discs of radius `ε` needs a covering of a unit disc by
+`N(ε)` discs of radius `ε`, so `ε` has to be fixed before `n`. Second, "close to 1" needs `ε`
+small with respect to the constants: the Lipschitz form of the Lemma and `‖f_n‖^p ≤ K₁` give
+`F_n ≥ 1/2` on `D(z_n, ρ)` with `ρ = 1/(2(K K₁ + 1))`, which depends only on `M`, `p` and the
+uniform bound for the peak functions (and the gradient inequality as stated does not give this
+directly, see N-04). The direct argument (`SM.measure_ball_le_of_carleson`) shows that the
+Carleson constant and `sup_z μ(D(z,1))` are comparable in both directions. What is used from
+[BO95] is that a single point is an interpolating sequence *with a constant independent of the
+point* (`SM.exists_peak`, from `BD.exists_uniform_peak`).
+
+## N-08 (T). p. 563
+
+"`‖f_n‖_{p,φ} ≲ 1`" should be "`‖f_n‖_{φ,p} ≲ 1`" (the notation of p. 559).
+
+## N-09 (C). p. 563: scope of the Carleson estimate
+
+The inequality `∫ F dμ ≤ K C ‖f‖^p` (`K = K(M,p)`, `C = sup_z μ(D(z,1))`) holds for every entire
+`f` and every Borel measure `μ` (`SM.weightedIntegral_le_of_ball_le`); `σ`-finiteness of `μ`,
+needed for Fubini, follows from `C < ∞`. In `∫_ℂ K (∫_{D(z,1)} F dm) dμ(z) ≤ C K ∫_ℂ F dm` the
+inner integral is with respect to `dm(w)` and the outer one with respect to `dμ(z)`.
+
+## N-10 (T). p. 565: the weights of `μ₁*`
+
+"since for any little square `s` of the grid `δ < μ₁(s) < C` or `μ₁(s) = 0`" should read
+"`δ ≤ μ₁(s) ≤ C`": heavy means `μ(s) ≥ δ` (pp. 561, 564), and the upper bound uses that a square
+of side `r` lies in a disc of radius `1` (`r < √2`). Quantitatively, with `Γ` the centres of the
+heavy squares, `δ ∑_Γ F ≤ ∫ F dμ₁* ≤ C ∑_Γ F` (`SM.heavy_weight_bounds`).
+
+## N-11 (C). p. 564: "`𝒪(δ)`"
+
+"`μ₂` is a Carleson measure with a Carleson constant that goes to `0` as `δ → 0`": at most
+`16/r²` squares of side `r ≤ 1` meet a unit disc, so `μ₂(D(z,1)) ≤ 16 δ/r²` and the term
+`𝒪(δ) ∫ F dm` is `16 K δ r^{-2} ∫ F dm` with `K = K(M,p)`
+(`SM.measure_gridUnion_inter_ball_le`, `SM.weightedIntegral_restrict_gridUnion_le`). "Small with
+respect to `r`" means `δ ≤ c r²`.
+
+## N-12 (C). pp. 564–565: the discretization
+
+In `|∫ F dμ₁ − ∫ F dμ₁*| ≲ r ∫ F dm` the constant is `K C (√2/2)` with `K = K(M,p)` and
+`C = sup_z μ(D(z,1))`, for `r ≤ √2/2` (`SM.weightedIntegral_discretization`). In the oscillation
+estimate the disc must be centred at the integration variable `z` (as printed), not at the centre
+`a_n` of the square, so that Fubini applies to `∫ (∫_{D(z,1)} F dm) dμ₁(z)`.
+
+## N-13 (C). p. 561: the grid
+
+For the little squares to split the plane they must be half-open,
+`z₀ + r([j, j+1) × [k, k+1))`. "All squares `S` made out of `N²` little squares" is read as: the
+`N × N` blocks with a corner at any vertex of the grid (not only the blocks of a coarser grid of
+side `Nr`); the two readings give equivalent conditions after changing `N`.
+
+## N-14 (C). p. 562: small `r`, big `N`
+
+"if this density condition (1) holds for some `r, N, δ` it also holds for an arbitrary small `r`
+(eventually decreasing `δ` and increasing `N`)": true for the grids of side `r/n` with the same
+vertices (a square of mass `≥ δ` contains one of the `n²` subsquares with mass `≥ δ/n²`; `N` has to
+be increased because the big squares of the fine grid are not unions of big squares of the coarse
+one). The remark is not formalized: it cannot be used to make `r` small in the proof of the "if"
+direction (N-01).
+
