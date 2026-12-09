@@ -215,7 +215,8 @@ theorem isSamplingMeasure_of_forall_densityCondition {φ : ℂ → ℝ} {ν : Me
 /-- **Corrected Theorem, grid form** (NOTEBOOK N-02): the Theorem of p. 561 with "for every grid
 of side `r`" in place of "a grid".  A measure `μ` is a sampling measure for `𝓕^p_φ` if and only
 if `μ(D(z, 1)) ≤ C` for all `z` and there is `r > 0` such that for every grid of squares of side
-`r` there are an integer `N` and a `δ > 0` with `inf_S n(S) / ∫_S Δφ > 1 / (2π)`. -/
+`r` (every translate of the axis-parallel grid) there are an integer `N` and a `δ > 0`, which may
+depend on the translate, with `inf_S n(S) / ∫_S Δφ > 1 / (2π)`. -/
 theorem sampling_measure_iff_grid {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) (μ : Measure ℂ) :
     IsSamplingMeasure φ p μ ↔

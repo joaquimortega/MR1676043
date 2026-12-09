@@ -297,6 +297,14 @@ theorem printed_theorem_false :
     ∃ μ : Measure ℂ, (∃ C : ℝ≥0, ∀ z : ℂ, μ (ball z 1) ≤ C) ∧
       DensityCondition ((4 : ℝ≥0∞) • volume) μ 1 0 1 1 ∧
       ∀ p : ℝ, 1 ≤ p → ¬ IsSamplingMeasure (fun z : ℂ ↦ ‖z‖ ^ 2) p μ
+
+/-- The negation of the printed implication (added after the referee report rv1). -/
+theorem printed_theorem_if_false :
+    ¬ ∀ (φ : ℂ → ℝ) (ν : Measure ℂ) (m M : ℝ), IsBoundedLapWeight φ ν m M →
+      ∀ p : ℝ, 1 ≤ p → ∀ μ : Measure ℂ, (∃ C : ℝ≥0, ∀ z : ℂ, μ (ball z 1) ≤ C) →
+        (∃ (r : ℝ) (z₀ : ℂ) (N : ℕ) (δ : ℝ),
+          0 < r ∧ 0 < N ∧ 0 < δ ∧ DensityCondition ν μ r z₀ N δ) →
+        IsSamplingMeasure φ p μ
 ```
 
 ### M08 (`GridNecessity.lean`)

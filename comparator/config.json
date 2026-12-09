@@ -11,6 +11,7 @@
     "SM.densityCondition_of_isSamplingMeasure",
     "SM.isBoundedLapWeight_normSq",
     "SM.printed_theorem_false",
+    "SM.printed_theorem_if_false",
     "SM.isSamplingMeasure_of_forall_densityCondition",
     "SM.sampling_measure_iff_grid",
     "SM.isSamplingMeasure_of_concentration",

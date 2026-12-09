@@ -109,7 +109,9 @@ def IsFiniteUnionSeparated (Γ : Set ℂ) : Prop :=
   ∃ (n : ℕ) (Γs : Fin n → Set ℂ), (∀ i, IsSeparated (Γs i)) ∧ Γ = ⋃ i, Γs i
 
 /-- The lower uniform density of Theorem A (p. 561):
-`liminf_{r → ∞} inf_{z ∈ ℂ} #(D(z, r) ∩ Γ) / ∫_{D(z, r)} Δφ`, with `ν = Δφ`. -/
+`liminf_{r → ∞} inf_{z ∈ ℂ} #(D(z, r) ∩ Γ) / ∫_{D(z, r)} Δφ`, with `ν = Δφ`.  For a set with
+infinitely many points in some disc the quotient is the junk value `⊤`; all statements use it for
+uniformly separated sets. -/
 def lowerDensity (ν : Measure ℂ) (Γ : Set ℂ) : ℝ≥0∞ :=
   liminf (fun r : ℝ ↦ ⨅ z : ℂ, ((Γ ∩ ball z r).encard : ℝ≥0∞) / ν (ball z r)) atTop
 
@@ -141,8 +143,11 @@ def heavyCount (μ : Measure ℂ) (r : ℝ) (z₀ : ℂ) (δ : ℝ) (N : ℕ) (j
 /-- The density condition (1) of the printed Theorem (p. 561) for the grid of side length `r`
 with a vertex at `z₀`, the integer `N` and the threshold `δ`:
 `inf_S n(S) / ∫_S Δφ > 1 / (2π)`, the infimum being taken over all the squares `S` made out of
-`N²` little squares of the grid (`ν = Δφ`).  It is necessary for `μ` to be a sampling measure, but
-together with `sup_z μ(D(z, 1)) < ∞` it is not sufficient (NOTEBOOK N-01). -/
+`N²` little squares of the grid (`ν = Δφ`).  A sampling measure satisfies it, for suitable `N` and
+`δ`, for every grid of small side (`densityCondition_of_isSamplingMeasure`); for one grid, together
+with `sup_z μ(D(z, 1)) < ∞`, it is not sufficient (NOTEBOOK N-01).  It is meaningful only for
+`0 < r` and `0 < δ` (for `δ ≤ 0` every little square counts), which all statements assume; for
+`N = 0` it is false. -/
 def DensityCondition (ν μ : Measure ℂ) (r : ℝ) (z₀ : ℂ) (N : ℕ) (δ : ℝ) : Prop :=
   criticalDensity <
     ⨅ (j : ℤ) (k : ℤ), (heavyCount μ r z₀ δ N j k : ℝ≥0∞) / ν (bigSquare r z₀ N j k)

@@ -11,14 +11,14 @@ as `lake comparator`. For every theorem listed in `config.json` it checks that:
 
 | File | Role |
 |---|---|
-| `../SMChallenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `SamplingMeasures/Defs.lean`), and states the 16 main theorems with `sorry`. Generated, do not edit. |
+| `../SMChallenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `SamplingMeasures/Defs.lean`), and states the 17 main theorems with `sorry`. Generated, do not edit. |
 | `statements.lean` | The main statements: docstring, name, binders and statement copied verbatim from the project by `../scripts/extract_statements.py`, proof `by sorry`. |
 | `../scripts/make_challenge.py` | Generates `SMChallenge.lean` and `config.json` from `Defs.lean` and `statements.lean`, after checking that every docstring + statement occurs verbatim in exactly one file of `SamplingMeasures/`. |
 | `../SMSolution.lean` | `import SamplingMeasures`: the project proves the theorems with the same names (namespace `SM`). |
-| `config.json` | The comparator configuration (16 theorems). |
+| `config.json` | The comparator configuration (17 theorems). |
 | `last_run.log` | The log of the last run. |
 
-## The 16 theorems
+## The 17 theorems
 
 | Name | Paper |
 |---|---|
@@ -26,7 +26,7 @@ as `lake comparator`. For every theorem listed in `config.json` it checks that:
 | `SM.lemma_pointwise`, `SM.lemma_lipschitz`, `SM.lemma_grad` | the Lemma (p. 563), with local right-hand sides; Lipschitz form (NOTEBOOK N-03, N-04) |
 | `SM.weightedIntegral_le_of_ball_le`, `SM.isCarlesonMeasure_iff` | `μ(D(z,1)) ≤ C` ⟺ Carleson inequality, with constant `≲ C` (p. 563) |
 | `SM.densityCondition_of_isSamplingMeasure` | the Theorem (p. 561), "only if": (1) for every grid of small side (pp. 564–565) |
-| `SM.isBoundedLapWeight_normSq`, `SM.printed_theorem_false` | the Theorem (p. 561), "if", is false as printed: a counterexample (N-01) |
+| `SM.isBoundedLapWeight_normSq`, `SM.printed_theorem_false`, `SM.printed_theorem_if_false` | the Theorem (p. 561), "if", is false as printed: a counterexample, and the negation of the printed implication (N-01) |
 | `SM.isSamplingMeasure_of_forall_densityCondition`, `SM.sampling_measure_iff_grid` | corrected Theorem, grid form: (1) for every grid of side `r` (N-02) |
 | `SM.isSamplingMeasure_of_concentration`, `SM.exists_concentration_of_isSamplingMeasure`, `SM.sampling_measure_iff` | corrected Theorem, sequence form (N-02) |
 | `SM.corollary_JPR` | Corollary (Janson–Peetre–Rochberg, p. 562), for every set `E` (N-15) |
@@ -49,7 +49,8 @@ outside the project, which would dangle inside the sandbox; `scripts/bwrap-pkgs`
 adds a read-only bind of the symlink target. Without such a symlink, plain
 `lake comparator --config comparator/config.json` suffices.
 
-**Result (2026-12-09, Lean v4.36.0, Mathlib v4.36.0): all 16 theorems accepted.** `last_run.log` ends with:
+**Result (2026-12-09, Lean v4.36.0, Mathlib v4.36.0, on the final tree after the quality pass): all 17
+theorems accepted.** `last_run.log` ends with:
 
 ```
 Running Lean default kernel on solution

@@ -34,9 +34,10 @@ theorem lemma_lipschitz (M p : ℝ) (hM : 0 < M) (hp : 1 ≤ p) :
           K * ENNReal.ofReal (dist z w) * weightedIntegral φ p (volume.restrict (ball z 1)) f := by sorry
 
 /-- **Lemma, second inequality** (p. 563):
-`|∇(|f|^p e^{-pφ})(z)| ≲ ∫_{D(z,1)} |f|^p e^{-pφ} dm`.  The paper assumes `f(z) ≠ 0`, which makes
-`|f|^p e^{-pφ}` differentiable at `z` when `φ` is; where the function is not differentiable,
-`fderiv` is `0` and the inequality is trivial, so no hypothesis is needed. -/
+`|∇(|f|^p e^{-pφ})(z)| ≲ ∫_{D(z,1)} |f|^p e^{-pφ} dm`.  The paper assumes `f(z) ≠ 0`.  Since `Δφ`
+is bounded, `φ` is `C¹`, so `|f|^p e^{-pφ}` is differentiable except at the zeros of `f` when
+`p = 1`; there `fderiv` is `0` by convention and the inequality is trivial, so no hypothesis is
+needed. -/
 theorem lemma_grad (M p : ℝ) (hM : 0 < M) (hp : 1 ≤ p) :
     ∃ K : ℝ≥0, ∀ (φ : ℂ → ℝ) (ν : Measure ℂ) (m : ℝ), IsBoundedLapWeight φ ν m M →
       ∀ f : ℂ → ℂ, Differentiable ℂ f → ∀ z : ℂ,
@@ -82,6 +83,17 @@ theorem printed_theorem_false :
       DensityCondition ((4 : ℝ≥0∞) • volume) μ 1 0 1 1 ∧
       ∀ p : ℝ, 1 ≤ p → ¬ IsSamplingMeasure (fun z : ℂ ↦ ‖z‖ ^ 2) p μ := by sorry
 
+/-- **The "if" direction of the printed Theorem (p. 561), as stated, is false** (NOTEBOOK N-01):
+it is not true that, for every weight `φ` with `0 < m ≤ Δφ ≤ M`, every `1 ≤ p < ∞` and every
+measure `μ` with `sup_z μ(D(z, 1)) < ∞`, if there are an `r > 0`, a grid of side `r`, an integer
+`N > 0` and a `δ > 0` with the density condition (1), then `μ` is a sampling measure. -/
+theorem printed_theorem_if_false :
+    ¬ ∀ (φ : ℂ → ℝ) (ν : Measure ℂ) (m M : ℝ), IsBoundedLapWeight φ ν m M →
+      ∀ p : ℝ, 1 ≤ p → ∀ μ : Measure ℂ, (∃ C : ℝ≥0, ∀ z : ℂ, μ (ball z 1) ≤ C) →
+        (∃ (r : ℝ) (z₀ : ℂ) (N : ℕ) (δ : ℝ),
+          0 < r ∧ 0 < N ∧ 0 < δ ∧ DensityCondition ν μ r z₀ N δ) →
+        IsSamplingMeasure φ p μ := by sorry
+
 /-! ### The corrected Theorem, grid form (NOTEBOOK N-02) -/
 
 /-- If the density condition (1) holds for every translate of the grid of side `r` (the integer
@@ -95,7 +107,8 @@ theorem isSamplingMeasure_of_forall_densityCondition {φ : ℂ → ℝ} {ν : Me
 /-- **Corrected Theorem, grid form** (NOTEBOOK N-02): the Theorem of p. 561 with "for every grid
 of side `r`" in place of "a grid".  A measure `μ` is a sampling measure for `𝓕^p_φ` if and only
 if `μ(D(z, 1)) ≤ C` for all `z` and there is `r > 0` such that for every grid of squares of side
-`r` there are an integer `N` and a `δ > 0` with `inf_S n(S) / ∫_S Δφ > 1 / (2π)`. -/
+`r` (every translate of the axis-parallel grid) there are an integer `N` and a `δ > 0`, which may
+depend on the translate, with `inf_S n(S) / ∫_S Δφ > 1 / (2π)`. -/
 theorem sampling_measure_iff_grid {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) (μ : Measure ℂ) :
     IsSamplingMeasure φ p μ ↔
@@ -135,7 +148,8 @@ theorem sampling_measure_iff {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
 /-- **Corollary** (Janson–Peetre–Rochberg, p. 562).  A set `E ⊆ ℂ` satisfies
 `∫_ℂ |f|^p e^{-pφ} dm ≲ ∫_E |f|^p e^{-pφ} dm` for all `f ∈ 𝓕^p_φ` if and only if `E` is
 relatively dense in `ℂ`, that is, `inf_{z ∈ ℂ} |E ∩ D(z, R)| > 0` for some `R > 0`.  The paper
-assumes `E` measurable; this is not needed (`|·|` is the Lebesgue outer measure, NOTEBOOK N-15). -/
+assumes `E` measurable; this is not needed (`|·|` is the Lebesgue outer measure; for a
+non-measurable `E` both sides are those of a measurable hull of `E`, NOTEBOOK N-15). -/
 theorem corollary_JPR {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {E : Set ℂ} :
     IsReverseCarlesonMeasure φ p (volume.restrict E) ↔ IsRelativelyDense E := by sorry

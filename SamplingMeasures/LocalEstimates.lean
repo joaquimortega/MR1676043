@@ -387,9 +387,10 @@ theorem lemma_lipschitz (M p : ℝ) (hM : 0 < M) (hp : 1 ≤ p) :
   exact le_of_tendsto hlim (Eventually.of_forall hn)
 
 /-- **Lemma, second inequality** (p. 563):
-`|∇(|f|^p e^{-pφ})(z)| ≲ ∫_{D(z,1)} |f|^p e^{-pφ} dm`.  The paper assumes `f(z) ≠ 0`, which makes
-`|f|^p e^{-pφ}` differentiable at `z` when `φ` is; where the function is not differentiable,
-`fderiv` is `0` and the inequality is trivial, so no hypothesis is needed. -/
+`|∇(|f|^p e^{-pφ})(z)| ≲ ∫_{D(z,1)} |f|^p e^{-pφ} dm`.  The paper assumes `f(z) ≠ 0`.  Since `Δφ`
+is bounded, `φ` is `C¹`, so `|f|^p e^{-pφ}` is differentiable except at the zeros of `f` when
+`p = 1`; there `fderiv` is `0` by convention and the inequality is trivial, so no hypothesis is
+needed. -/
 theorem lemma_grad (M p : ℝ) (hM : 0 < M) (hp : 1 ≤ p) :
     ∃ K : ℝ≥0, ∀ (φ : ℂ → ℝ) (ν : Measure ℂ) (m : ℝ), IsBoundedLapWeight φ ν m M →
       ∀ f : ℂ → ℂ, Differentiable ℂ f → ∀ z : ℂ,

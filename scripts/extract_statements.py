@@ -16,7 +16,7 @@ MAIN = [
     ("The Theorem (p. 561): necessity of the density condition (1)",
      ["densityCondition_of_isSamplingMeasure"]),
     ("The Theorem (p. 561): the 'if' direction is false as printed (NOTEBOOK N-01)",
-     ["isBoundedLapWeight_normSq", "printed_theorem_false"]),
+     ["isBoundedLapWeight_normSq", "printed_theorem_false", "printed_theorem_if_false"]),
     ("The corrected Theorem, grid form (NOTEBOOK N-02)",
      ["isSamplingMeasure_of_forall_densityCondition", "sampling_measure_iff_grid"]),
     ("The corrected Theorem, sequence form (NOTEBOOK N-02)",

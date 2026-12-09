@@ -241,7 +241,8 @@ theorem isRelativelyDense_of_isReverseCarlesonMeasure {φ : ℂ → ℝ} {ν : M
 /-- **Corollary** (Janson–Peetre–Rochberg, p. 562).  A set `E ⊆ ℂ` satisfies
 `∫_ℂ |f|^p e^{-pφ} dm ≲ ∫_E |f|^p e^{-pφ} dm` for all `f ∈ 𝓕^p_φ` if and only if `E` is
 relatively dense in `ℂ`, that is, `inf_{z ∈ ℂ} |E ∩ D(z, R)| > 0` for some `R > 0`.  The paper
-assumes `E` measurable; this is not needed (`|·|` is the Lebesgue outer measure, NOTEBOOK N-15). -/
+assumes `E` measurable; this is not needed (`|·|` is the Lebesgue outer measure; for a
+non-measurable `E` both sides are those of a measurable hull of `E`, NOTEBOOK N-15). -/
 theorem corollary_JPR {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {E : Set ℂ} :
     IsReverseCarlesonMeasure φ p (volume.restrict E) ↔ IsRelativelyDense E :=

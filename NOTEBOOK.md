@@ -41,7 +41,8 @@ such that `μ(D(z,1)) ≤ C` for all disks of radius 1; (•) there is an `r > 0
 of squares of side-length `r`, an integer `N > 0` and a positive `δ > 0` such that
 `inf_S n(S)/∫_S Δφ > 1/(2π)` (1)."
 
-**Counterexample** (`SM.printed_theorem_false`). `φ(z) = |z|²`, so `Δφ ≡ 4` (the classical
+**Counterexample** (`SM.printed_theorem_false`; the negation of the printed implication is
+`SM.printed_theorem_if_false`). `φ(z) = |z|²`, so `Δφ ≡ 4` (the classical
 Bargmann–Fock space). Unit grid with a vertex at `0`. Put a unit point mass in each unit square
 `[j, j+1) × [k, k+1)`, at `(j + 1 − ε_{j,k}) + (k + ½) i` if `j` is even and at
 `(j + ε_{j,k}) + (k + ½) i` if `j` is odd, with `ε_{j,k} = 1/(4 + |j| + |k|)`. Let `μ` be the sum of

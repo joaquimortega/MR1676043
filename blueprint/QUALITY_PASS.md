@@ -169,3 +169,9 @@ and are accepted by the script.
 
 New public declarations in `Bridge`: `IsBoundedLapWeight.measure_ne_top` and
 `IsBoundedLapWeight.measure_ne_zero`, for measurable sets of finite or positive area.
+
+**After the pass (coordinator).** Docstring corrections asked by the referee of the statements
+(`reviews/rv1_statements.md`: `DensityCondition`, `lowerDensity`, `lemma_grad`,
+`sampling_measure_iff_grid`, `corollary_JPR`) and a 17th main theorem, `printed_theorem_if_false`
+(the negation of the printed implication, a three-line consequence of `printed_theorem_false`),
+were added; `lake comparator` was rerun on the final tree: all 17 theorems accepted.

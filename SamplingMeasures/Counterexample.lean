@@ -383,4 +383,19 @@ theorem printed_theorem_false :
   ⟨cexMeasure, ⟨9, cexMeasure_ball_le⟩, densityCondition_cexMeasure,
     fun _ hp ↦ not_isSamplingSeq_cexSet hp⟩
 
+/-- **The "if" direction of the printed Theorem (p. 561), as stated, is false** (NOTEBOOK N-01):
+it is not true that, for every weight `φ` with `0 < m ≤ Δφ ≤ M`, every `1 ≤ p < ∞` and every
+measure `μ` with `sup_z μ(D(z, 1)) < ∞`, if there are an `r > 0`, a grid of side `r`, an integer
+`N > 0` and a `δ > 0` with the density condition (1), then `μ` is a sampling measure. -/
+theorem printed_theorem_if_false :
+    ¬ ∀ (φ : ℂ → ℝ) (ν : Measure ℂ) (m M : ℝ), IsBoundedLapWeight φ ν m M →
+      ∀ p : ℝ, 1 ≤ p → ∀ μ : Measure ℂ, (∃ C : ℝ≥0, ∀ z : ℂ, μ (ball z 1) ≤ C) →
+        (∃ (r : ℝ) (z₀ : ℂ) (N : ℕ) (δ : ℝ),
+          0 < r ∧ 0 < N ∧ 0 < δ ∧ DensityCondition ν μ r z₀ N δ) →
+        IsSamplingMeasure φ p μ := by
+  intro h
+  obtain ⟨μ, hC, hD, hns⟩ := printed_theorem_false
+  exact hns 1 le_rfl (h _ _ 4 4 isBoundedLapWeight_normSq 1 le_rfl μ hC
+    ⟨1, 0, 1, 1, one_pos, one_pos, one_pos, hD⟩)
+
 end SM
