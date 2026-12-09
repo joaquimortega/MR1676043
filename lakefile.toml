@@ -1,0 +1,38 @@
+name = "SamplingMeasures"
+version = "0.1.0"
+defaultTargets = ["SamplingMeasures"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Vendored, unchanged: the formalization of Ortega-Cerdà–Seip, "Beurling-type density theorems for
+# weighted L^p spaces of entire functions" (J. Analyse Math. 75 (1998), MR1655834,
+# github.com/joaquimortega/MR1655834, commit e116d8e), which is reference [OS98] of the paper, and
+# the plane subset of Berndtsson–Ortega-Cerdà (1995, MR1340337) that it vendors itself.
+# See VENDORED.md.
+[[lean_lib]]
+name = "BerndtssonOrtegaCerda"
+
+[[lean_lib]]
+name = "BeurlingDensity"
+
+[[lean_lib]]
+name = "SamplingMeasures"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 1500
+
+# Self-contained statements file and its solution, checked by `lake comparator` (see comparator/).
+[[lean_lib]]
+name = "SMChallenge"
+
+[[lean_lib]]
+name = "SMSolution"
