@@ -16,7 +16,7 @@ log: approved changes of frozen statements). Classification: **E** error, **G** 
 | N-01 | 561, 565 | **E** | The "if" direction of the Theorem is false as printed |
 | N-02 | 561 | **E** (fix) | Corrected Theorem: "for every grid of side `r`"; equivalent sequence form |
 | N-03 | 563 | C | The Lemma is not the statement of [OS98]; gradient part |
-| N-04 | 564 | G | `|F(z) − F(w)| ≲ r ∫_{D(z,1)} F` does not follow from the Lemma as stated |
+| N-04 | 564 | G | `|F(z) − F(w)| ≲ r ∫_{D(z,1)} F` needs a dilation of the Lemma |
 | N-05 | 559 | C | `m > 0` is implicit |
 | N-06 | 559, 561 | C | Normalisation of `Δ` and of the critical density |
 | N-07 | 563 | G | Necessity of `μ(D(z,1)) ≤ C`: the sketch needs a fixed radius and a covering |
@@ -133,10 +133,14 @@ differentiable at `z` is `0` by convention.
 "We know that if `|z − w| ≤ r < 1/2` then `||f(z)|^p e^{-pφ(z)} − |f(w)|^p e^{-pφ(w)}| ≲
 r ∫_{D(z,1)} |f(x)|^p e^{-pφ(x)} dm(x)`, because of the inequality for the gradient in the lemma."
 Integrating the gradient bound of the Lemma along the segment `[z, w]` gives the integral over
-`∪_{ζ ∈ [z,w]} D(ζ,1) ⊂ D(z, 3/2)`, not over `D(z,1)`; moreover the Lemma requires `f(ζ) ≠ 0`, and
-for `p = 1` the function `|f|^p e^{-pφ}` is not differentiable at the zeros of `f`. The estimate
-as printed is nevertheless true (the Lemma holds with any radius in place of `1`, and
-`|f|^p e^{-pφ}` is locally Lipschitz); it is proved directly (`SM.lemma_lipschitz`).
+`∪_{ζ ∈ [z,w]} D(ζ,1) ⊂ D(z, 3/2)`, not over `D(z,1)`. The estimate as printed is true, and follows
+from the Lemma after a dilation: its constants depend only on an upper bound `M` of `Δφ` and on
+`p`, and applied to `f(·/2)`, `φ(·/2)` (Laplacian `≤ M/4`) the gradient bound gives
+`|∇(|f|^p e^{-pφ})(ζ)| ≲ ∫_{D(ζ,1/2)} |f|^p e^{-pφ} dm`, with `D(ζ,1/2) ⊂ D(z,1)` for `ζ ∈ [z,w]`;
+the finitely many zeros of `f` on the segment are no obstruction (`|f|^p e^{-pφ}` is continuous).
+The formalization proves the Lipschitz estimate directly (`SM.lemma_lipschitz`) and derives the
+gradient bound from it (`SM.lemma_grad`). The corrected paper states it as a third inequality of
+the Lemma, with the dilation argument (reviews/rv2_fixed_paper.md, F-2).
 
 ## N-05 (C). p. 559: `m > 0`
 
