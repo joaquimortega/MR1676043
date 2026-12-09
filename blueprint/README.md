@@ -335,7 +335,7 @@ theorem sampling_measure_iff_grid {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : �
 ```lean
 /-- **Corollary** (Janson–Peetre–Rochberg, p. 562). -/
 theorem corollary_JPR {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
-    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {E : Set ℂ} (hE : MeasurableSet E) :
+    (hφ : IsBoundedLapWeight φ ν m M) {p : ℝ} (hp : 1 ≤ p) {E : Set ℂ} :
     IsReverseCarlesonMeasure φ p (volume.restrict E) ↔ IsRelativelyDense E
 
 /-- **Remark (p. 562)**: erasing the mass of a sampling measure on a strip. -/
