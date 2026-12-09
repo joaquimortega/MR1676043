@@ -28,8 +28,8 @@ This file imports every module of the project that contains a main result (see
   of p. 563;
 * `SM.isCarlesonMeasure_iff` (`Carleson.lean`): `μ` is a Carleson measure iff
   `sup_z μ(D(z, 1)) < ∞` (p. 563);
-* `SM.printed_theorem_false` (`Counterexample.lean`): the "if" direction of the Theorem of p. 561
-  is false as printed (NOTEBOOK N-01);
+* `SM.printed_theorem_false`, `SM.printed_theorem_if_false` (`Counterexample.lean`): the "if"
+  direction of the Theorem of p. 561 is false as printed (NOTEBOOK N-01);
 * `SM.isSamplingMeasure_of_concentration` (`Sufficiency.lean`) and `SM.sampling_measure_iff`
   (`Necessity.lean`): the corrected Theorem, sequence form (N-02);
 * `SM.densityCondition_of_isSamplingMeasure` (`GridNecessity.lean`): the "only if" direction of

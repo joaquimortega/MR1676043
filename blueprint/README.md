@@ -82,7 +82,13 @@ sampling ⟹ (b) (M06); sampling ⟹ (ii′) for all small `r` (M08, the paper's
    library, which is not a module) with the copyright header of `Defs.lean` and a module
    docstring. Lines ≤ 100 characters. No `sorry`, `axiom`, `admit`, `native_decide`,
    `set_option` in finished files; linter warnings are fixed in the code, never suppressed.
-10. **Statements are frozen** at the git tag `scaffold-reviewed`.
+10. **Statements are pinned** in §4 before any proof; only the coordinator changes a pinned
+    statement, when it is found false or has an unused hypothesis (NOTEBOOK, implementation log
+    I-xx). The final statements are tagged `v1.0`; `scripts/check_statements.py` compares a tree
+    with a tag (default `v1.0`).
+11. **History of this document.** The module documents `blueprint/Mxx_*.md` record the state at
+    implementation; later moves of helper lemmas are listed in `blueprint/QUALITY_PASS.md`, and the
+    final main statements are in `comparator/statements.lean`.
 
 ## 3. Modules
 

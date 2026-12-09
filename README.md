@@ -131,7 +131,7 @@ filters, all passing on the final tree:
   `Classical.choice`, `Quot.sound`;
 - `lake build SamplingMeasures SMChallenge SMSolution` with the Mathlib standard linter set:
   0 errors, 0 warnings (only the 17 intended `sorry` warnings of `SMChallenge.lean`);
-- Mathlib environment linters (`#lint in SamplingMeasures`): 0 errors;
+- Mathlib environment linters (`#lint in SamplingMeasures`): 0 errors in 321 declarations;
 - every file has a copyright header and a module docstring; no line over 100 characters; no
   declaration over 100 lines; 5,330 lines in 18 files (plus 33,940 vendored).
 

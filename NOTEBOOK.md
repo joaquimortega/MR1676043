@@ -280,3 +280,24 @@ intermediate claims "`μ₁` is sampling" and "`μ₁*` is sampling" are not nee
 `(Cδ/r² + C r) ‖f‖^p` suffices, and only the upper bound `μ₁(s) ≤ C` of the weights is used (the
 Carleson inequality for `Γ` holds because it has one point per square).
 
+## Implementation log (changes of pinned statements)
+
+The statements of `blueprint/README.md` §4 were pinned before the proofs. They were changed only by
+the coordinator, in the following cases.
+
+- **I-01. `SM.memFock_iff_bd`** (bridge to [OS98]). As pinned, without a hypothesis on `φ`, it is
+  false: `BD.fockNorm` is an `eLpNorm`, which is `∞` for a function that is not a.e. strongly
+  measurable, while `SM.weightedIntegral` is a lower integral (counterexample: `φ = ‖z‖² + 1_V` with
+  `V` not null-measurable, `f = 1`, `p = 1`). Replaced by the version with `Continuous φ` and
+  `0 < p`, which is all the weights of the paper need.
+- **I-02. `SM.lintegral_setLIntegral_ball_le`** (Fubini bound, M03). As pinned,
+  `∫⁻ z, ∫⁻ w in ball z 1, G w ∂μ` parses with `∂μ` attached to the *inner* integral and is false
+  (`μ = δ₀`, `C = 1`, `G = 1_{0}` gives `π ≤ 0`). The inner integral was parenthesised.
+- **I-03. `SM.corollary_JPR`.** The hypothesis `MeasurableSet E` is not used (N-15); it was
+  dropped instead of being left as a linter warning.
+- **I-04. `SM.printed_theorem_if_false`.** Added after the referee report rv1 (F4) as a 17th main
+  theorem: the negation of the printed implication, a three-line consequence of
+  `SM.printed_theorem_false`.
+- **I-05. Quality pass.** No main statement changed; 14 helper declarations were removed or moved
+  (list and reasons in `blueprint/QUALITY_PASS.md`).
+

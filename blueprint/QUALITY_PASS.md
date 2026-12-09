@@ -19,7 +19,7 @@ The mechanical filters all pass on the final tree:
   docstring. All 18 are in the import closure of `SamplingMeasures.lean`.
 * No line is longer than 100 characters. No file is longer than 1500 lines; the longest is
   `Grid.lean`, at 895.
-* The Mathlib environment linters (`#lint in SamplingMeasures`) report 0 errors in 320
+* The Mathlib environment linters (`#lint in SamplingMeasures`) report 0 errors in 320 (321 after the 17th main theorem was added)
   declarations, plus 130 automatically generated ones.
 * `scripts/extract_statements.py` followed by `scripts/make_challenge.py` regenerates
   `comparator/statements.lean`, `SMChallenge.lean` and `comparator/config.json` byte for byte.

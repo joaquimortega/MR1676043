@@ -2,7 +2,8 @@
 
 You replace `sorry`s by proofs in the files assigned to you, following the module's blueprint document
 `blueprint/Mxx_*.md`, which contains a detailed proof of every declaration. The statements are **frozen**
-(git tag `scaffold-reviewed`): you must not change them.
+(pinned in `blueprint/README.md` §4, or present in the stub you start from): you must not change
+them.
 
 ## Rules
 
@@ -19,7 +20,8 @@ You replace `sorry`s by proofs in the files assigned to you, following the modul
    all agents; fixed names like `p1.py` collide); edit scripts take absolute paths into your worktree; before
    each commit, `git diff` your files to check they contain only your changes.
 2. **Statements are frozen.** Do not change any statement (name, hypotheses, conclusion) of a declaration that
-   exists at `scaffold-reviewed`. `python3 scripts/check_statements.py` must report no change. Allowed:
+   exists in the commit you start from. `python3 scripts/check_statements.py <start commit>` must report
+   no change. Allowed:
    - adding new helper lemmas/definitions (in your files, `private` if only used locally, otherwise with a
      docstring), splitting a file (keep it importable from the root; report it);
    - `omit [...] in` / removing an unused *instance* argument (this only generalizes the statement).

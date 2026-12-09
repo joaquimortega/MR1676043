@@ -2,7 +2,7 @@
 """Check that no declaration statement changed between a reference commit and a target tree.
 
 Usage: python3 scripts/check_statements.py [REF] [TARGET_DIR]
-  REF         git ref of the reviewed scaffold (default: scaffold-reviewed)
+  REF         git ref to compare with (default: v1.0, the final statements)
   TARGET_DIR  working tree to compare (default: repository root)
 
 For every `theorem`/`lemma`/`def`/`abbrev`/`structure`/`instance` in `SamplingMeasures/**`
@@ -14,7 +14,7 @@ changed ones are reported.  Exit code 1 if anything changed.
 import pathlib, re, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-ref = sys.argv[1] if len(sys.argv) > 1 else "scaffold-reviewed"
+ref = sys.argv[1] if len(sys.argv) > 1 else "v1.0"
 target = pathlib.Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else root
 
 KW = r"(?:private\s+|protected\s+|noncomputable\s+|@\[[^\]]*\]\s*)*(theorem|lemma|def|abbrev|structure|instance|class)\s+"

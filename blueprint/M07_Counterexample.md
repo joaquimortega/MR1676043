@@ -312,3 +312,12 @@ theorem printed_theorem_false :
   the packing argument uses the map `cexPair` on points.
 - `cexRect` is defined as a preimage under `Complex.measurableEquivRealProd`, so that its measurability and
   its area come directly from `Complex.volume_preserving_equiv_real_prod`.
+
+## Addendum (coordinator, after the referee report rv1)
+
+`printed_theorem_if_false` (in `Counterexample.lean`) packages the counterexample as the negation of
+the printed implication: it is not true that every `μ` with `sup_z μ(D(z,1)) < ∞` for which some
+grid satisfies (1) (with `r, N, δ > 0`) is a sampling measure, for every admissible weight and every
+`1 ≤ p < ∞`. Proof: `printed_theorem_false` with `φ = |z|²` (`isBoundedLapWeight_normSq`), `p = 1`,
+`r = N = δ = 1`, `z₀ = 0`. It is the 17th main theorem of `comparator/statements.lean`.
+
