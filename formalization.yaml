@@ -1,0 +1,312 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Sampling measures (Ortega-Cerdà 1998)"
+  description: >-
+    A Lean 4 / Mathlib formalization of J. Ortega-Cerdà, "Sampling measures", Publ. Mat. 42
+    (1998), no. 2, 559–566.
+
+    Setting. φ is subharmonic on ℂ with 0 < m ≤ Δφ ≤ M; 𝓕^p_φ (1 ≤ p < ∞) is the space of entire
+    functions f with ∫ |f|^p e^{-pφ} dm < ∞. A positive measure μ is a sampling measure if
+    ∫ |f|^p e^{-pφ} dμ ≃ ‖f‖^p for all f ∈ 𝓕^p_φ. The paper describes the sampling measures by
+    discretizing them on a grid and applying the description of sampling sequences of
+    Ortega-Cerdà–Seip (Theorem A).
+
+    Main results:
+      - Theorem A (quoted from [OS98]) and the Lemma of p. 563 (local pointwise, Lipschitz and
+        gradient estimates).
+      - The Carleson measures of 𝓕^p_φ: μ(D(z,1)) bounded, with Carleson constant ≲ sup μ(D(z,1)).
+      - The main Theorem (p. 561): the "only if" direction, for every grid of small side; the "if"
+        direction is FALSE as printed (a counterexample is formalized), and two corrected forms are
+        proved: the printed Theorem with "for every grid of side r" in place of "a grid", and a
+        form in terms of uniformly separated sequences.
+      - The Corollary of Janson–Peetre–Rochberg (p. 562) and the remark on erasing the mass on a
+        strip.
+
+    The formalization was directed by the author of the paper (J. Ortega-Cerdà). Errors, gaps and
+    simplifications found in the source are recorded in NOTEBOOK.md; a corrected version of the
+    paper is in fixed/sampling_measures_fixed.pdf.
+  authors:
+    - "Claude Fable 5.2 and Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Sampling measures"
+    authors:
+      - "Joaquim Ortega-Cerdà"
+    id: "Publ. Mat. 42 (1998), no. 2, 559–566; doi:10.5565/PUBLMAT_42298_16; MR1676043"
+    type: "article"
+    location: "§2: Theorem A (p. 561), the Theorem (p. 561), the Corollary and the remarks of p. 562, the Lemma (p. 563), the proof (pp. 563–565)"
+    relationship: "formalizes"
+    note: >-
+      The printed version is authoritative; the author's TeX preprint (same mathematical text)
+      was used for quotations and as the base of the corrected version. The "if" direction of the
+      Theorem is false as printed (NOTEBOOK N-01); the formalization proves a counterexample and
+      two corrected forms (N-02). Errors, gaps and clarifications: NOTEBOOK.md (20 entries).
+    author_endorsement: "participated"
+  - title: "Beurling-type density theorems for weighted L^p spaces of entire functions"
+    authors:
+      - "Joaquim Ortega-Cerdà"
+      - "Kristian Seip"
+    id: "J. Anal. Math. 75 (1998), 247–266; MR1655834 (cited as [OS98])"
+    type: "article"
+    location: "Theorem 1 (Theorem A of the paper), Lemma 1, the stability estimate (3.4), uniform peak functions"
+    relationship: "background"
+    note: >-
+      Not assumed: its formalization (github.com/joaquimortega/MR1655834) is vendored unchanged
+      in BeurlingDensity/ (VENDORED.md); Theorem A is derived from BD.theorem1 through a change of
+      normalisation (Δ/4 and 2/π there, Δ and 1/(2π) here).
+    author_endorsement: "participated"
+  - title: "Interpolation and sampling in Hilbert spaces of holomorphic functions"
+    authors:
+      - "Bo Berndtsson"
+      - "Joaquim Ortega-Cerdà"
+    id: "J. Reine Angew. Math. 464 (1995), 109–120; MR1340337 (cited as [BO95])"
+    type: "article"
+    location: "a single point is an interpolating sequence (p. 563)"
+    relationship: "background"
+    note: >-
+      Used through the uniform peak functions of the formalization of [OS98], which vendors the
+      plane subset of the formalization of [BO95] (BerndtssonOrtegaCerda/).
+    author_endorsement: "participated"
+  - title: "Hankel forms and the Fock space"
+    authors:
+      - "Svante Janson"
+      - "Jaak Peetre"
+      - "Richard Rochberg"
+    id: "Rev. Mat. Iberoamericana 3 (1987), 61–138 (cited as [JPR87])"
+    type: "article"
+    location: "the Corollary (p. 562)"
+    relationship: "background"
+    note: "The Corollary is proved here from the corrected Theorem, as in the paper."
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/joaquimortega/MR1655834"
+    relationship: "builds-on"
+    note: >-
+      Ortega-Cerdà–Seip (1998), Lean formalization: vendored unchanged (commit e116d8e) in
+      BeurlingDensity/ and BerndtssonOrtegaCerda/; it provides Theorem A and the local estimates.
+  - id: "https://github.com/joaquimortega/MR1340337"
+    relationship: "builds-on"
+    note: >-
+      Berndtsson–Ortega-Cerdà (1995), Lean formalization: the origin of the vendored
+      BerndtssonOrtegaCerda/ library (through MR1655834).
+
+classification:
+  arxiv: ["math.CV", "math.FA"]
+  msc2020: ["46E15", "41A30", "30H20", "30D10"]
+
+status:
+  scope: >-
+    Everything stated in §2 of the paper. Proved: Theorem A (from the vendored formalization of
+    [OS98]); the Lemma of p. 563 in local form, with the Lipschitz estimate used on p. 564; the
+    characterization of the Carleson measures (p. 563); the "only if" direction of the Theorem,
+    for every grid of small side and with δ independent of the position of the grid; the
+    Corollary (Janson–Peetre–Rochberg), for every set E; the remark on erasing the mass on a
+    strip. Proved in corrected form: the Theorem. Its "if" direction is false as printed, and
+    printed_theorem_false is a counterexample (φ = |z|², one unit atom in each unit square, the
+    atoms in pairs that collapse); the corrected forms sampling_measure_iff_grid ("for every grid
+    of side r") and sampling_measure_iff (in terms of a uniformly separated sequence around whose
+    points μ has mass at every scale) are proved. Not formalized: the analogues for the
+    Paley–Wiener space, the weighted Bergman spaces and several variables (pp. 560, 562: prose
+    claims without statements), and the remark that (1) persists on finer grids (NOTEBOOK N-14).
+    5,330 lines in SamplingMeasures/ (18 files, 320 declarations) plus 33,940 lines vendored
+    unchanged from MR1655834 (BeurlingDensity/, BerndtssonOrtegaCerda/); no sorry, no axiom, no
+    native_decide; warning-free build with Lean/Mathlib v4.36.0 and the Mathlib standard linter
+    set; 17 main theorems checked by lake comparator (final Tau Ceti quality pass, see README).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "SM.theoremA"
+      file: "SamplingMeasures/Bridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.lemma_pointwise"
+      file: "SamplingMeasures/LocalEstimates.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.lemma_lipschitz"
+      file: "SamplingMeasures/LocalEstimates.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.lemma_grad"
+      file: "SamplingMeasures/LocalEstimates.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.weightedIntegral_le_of_ball_le"
+      file: "SamplingMeasures/Carleson.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.isCarlesonMeasure_iff"
+      file: "SamplingMeasures/Carleson.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.densityCondition_of_isSamplingMeasure"
+      file: "SamplingMeasures/GridNecessity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.isBoundedLapWeight_normSq"
+      file: "SamplingMeasures/Counterexample.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.printed_theorem_false"
+      file: "SamplingMeasures/Counterexample.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.printed_theorem_if_false"
+      file: "SamplingMeasures/Counterexample.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.isSamplingMeasure_of_forall_densityCondition"
+      file: "SamplingMeasures/GridSufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.sampling_measure_iff_grid"
+      file: "SamplingMeasures/GridSufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.isSamplingMeasure_of_concentration"
+      file: "SamplingMeasures/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.exists_concentration_of_isSamplingMeasure"
+      file: "SamplingMeasures/Necessity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.sampling_measure_iff"
+      file: "SamplingMeasures/Necessity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.corollary_JPR"
+      file: "SamplingMeasures/Corollary.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SM.isSamplingMeasure_restrict_compl_strip"
+      file: "SamplingMeasures/Strip.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-fable-5-2", "claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        A coordinating Claude Code session delegated work to background subagents, each with
+        shell access to Lean/Lake and the Mathlib sources, each in its own git worktree sharing
+        the prebuilt Mathlib. The coordinator and the first agents ran on Claude Fable 5.2; after
+        a rate limit the coordinator and the remaining agents ran on Claude Opus 5.5 (the user
+        asked for subagents on the same model as the coordinator, not on a cheaper one). Each
+        module was written by one agent (blueprint document, Lean statements, proofs); the
+        coordinator squash-merged each branch (scripts/merge_impl.sh), built the library and
+        checked for sorry and axioms. Verification: `lake comparator` (bwrap sandbox).
+      cost:
+        wall_time: "about 3 hours elapsed, from the project skeleton (2026-12-09 09:11 CET) to the final comparator run (2026-12-09 12:13 CET), including a pause at a usage limit"
+        hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
+      prompting_notes: >-
+        The user asked (lean.txt) for a blueprint separated in modules with detailed proofs, Lean
+        statements and dependencies; a git repository; review by independent agents;
+        implementation by agents; a notebook of errata; a corrected version of the paper (only
+        its PDF committed) and a version with the changes in red (kept locally); linter warnings
+        fixed, not suppressed; comparator; formalization.yaml; a final quality pass with the Tau
+        Ceti filters; a private GitHub repository.
+  spend_usd: "not tracked (subscription usage)"
+  notes: >-
+    Process. The coordinator wrote the design (blueprint/README.md: definitions, conventions,
+    module plan, the main statements pinned before any proof) and found, while planning, that the
+    "if" direction of the Theorem is false; an independent referee agent verified the
+    counterexample and the corrected statements before any Lean work on them
+    (reviews/rv0_counterexample.md). The modules M01–M10 were then written by eight agents in
+    four waves (four Fable agents of the last wave were stopped by a rate limit before doing
+    any work and relaunched on Opus), each producing a module document with detailed proofs and
+    the proved Lean file;
+    pinned statements were changed only when found false or with an unused hypothesis, by the
+    coordinator: memFock_iff_bd (false without continuity of the weight), the Fubini bound
+    lintegral_setLIntegral_ball_le (false as parsed: the binder ∂μ attached to the inner
+    integral), corollary_JPR (unused measurability hypothesis dropped). printed_theorem_if_false was added as
+    a 17th main theorem after the review. Two independent referees
+    then checked the definitions and main statements (reviews/rv1_statements.md) and the
+    corrected paper (reviews/rv2_fixed_paper.md), and a final quality pass applied the Tau Ceti
+    filters (blueprint/QUALITY_PASS.md).
+
+fidelity:
+  divergences: >-
+    1. Δ is the standard Laplacian (the critical density 1/(2π) of the paper is correct for it;
+       [OS98] uses ∂²/∂z∂z̄ = Δ/4 and 2/π, NOTEBOOK N-06). A weight is a pair (φ, ν): φ continuous,
+       ν locally finite with Δφ = ν in the sense of distributions, m · dm ≤ ν ≤ M · dm, 0 < m
+       (N-05).
+    2. ∫ |f|^p e^{-pφ} dμ is a lower Lebesgue integral with values in [0, ∞], for an arbitrary
+       Borel measure μ; 𝓕^p_φ is the set of entire f with ∫ |f|^p e^{-pφ} dm < ∞, with p a real
+       number ≥ 1. Sampling, Carleson and reverse Carleson inequalities are stated for the p-th
+       powers of the norms.
+    3. Sequences are sets; sampling sequences are sets Γ with Σ_{γ ∈ Γ} δ_γ a sampling measure.
+       Densities use open discs and are [0, ∞]-valued.
+    4. The grid of side r with a vertex at z₀ consists of half-open axis-parallel squares; "the
+       squares S made out of N² little squares" are the N × N blocks with a corner at any vertex
+       (N-13). In the corrected Theorem, "every grid of side r" means every translate of the
+       axis-parallel grid, with N and δ depending on the translate (rotated grids are equivalent
+       by rotating the problem, not formalized).
+    5. The Theorem is proved in corrected form (N-01, N-02), with a formal counterexample to the
+       printed "if" direction. The Lemma of p. 563 is stated with local right-hand sides and a
+       Lipschitz estimate that also holds at the zeros of f (N-03, N-04). The Corollary holds for
+       every set E, |E ∩ D(z,R)| being Lebesgue outer measure (N-15).
+    6. Proof-level changes: the sufficiency of the corrected Theorem goes through a sequence
+       criterion (Theorem A and the stability of sampling sums) and, for the grid form, an
+       averaging over the translates of the grid; the necessity of (1) uses one absorption step
+       and an averaging over disc centres to pass from discs to squares (N-19, N-20).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude agent: the counterexample and the corrected statements, before the implementation (reviews/rv0_counterexample.md)"
+    - "Independent Claude agent: definitions and main statements of the finished formalization (reviews/rv1_statements.md)"
+    - "Independent Claude agent: the corrected version of the paper (reviews/rv2_fixed_paper.md)"
+  notes: >-
+    The errata are in NOTEBOOK.md. A corrected version of the paper is in
+    fixed/sampling_measures_fixed.pdf (its TeX source and a version with the changes in red are
+    kept locally). The author of the paper directed the work.
