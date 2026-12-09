@@ -6,3 +6,4 @@ Authors: Joaquim Ortega-Cerdà
 import SamplingMeasures.Defs
 import SamplingMeasures.Bridge
 import SamplingMeasures.LocalEstimates
+import SamplingMeasures.Counterexample
