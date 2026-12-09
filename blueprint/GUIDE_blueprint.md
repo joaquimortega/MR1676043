@@ -16,7 +16,7 @@ many lemmas there are `private` and cannot be used from this project).
 You work in your own git worktree (given in your task); run every command there. Commit your work on your
 branch there (`git add <your files by name>`; `git commit`), with the message ending in the two lines
 
-    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
     Claude-Session: https://claude.ai/code/session_01EGoLKwjapLJP23Xntb4gxS
 
 Do not push. Never `git add -A` or `git add .`; never commit `literature` (a symlink) or anything under

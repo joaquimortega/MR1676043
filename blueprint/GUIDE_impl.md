@@ -9,7 +9,7 @@ You replace `sorry`s by proofs in the files assigned to you, following the modul
 1. **Work only in your worktree** (given in your task) and only on your assigned files. Commit there with
    messages ending in the two lines
 
-       Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+       Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
        Claude-Session: https://claude.ai/code/session_01EGoLKwjapLJP23Xntb4gxS
 
    Do not push, do not merge. **Stage files by name** (`git add SamplingMeasures/…`,
