@@ -36,23 +36,6 @@ namespace SM
 
 /-! ## Real-variable inequalities -/
 
-/-- `|e^a - e^b| ≤ e^U |a - b|` for `a, b ≤ U`. -/
-theorem abs_exp_sub_exp_le {a b U : ℝ} (ha : a ≤ U) (hb : b ≤ U) :
-    |Real.exp a - Real.exp b| ≤ Real.exp U * |a - b| := by
-  wlog hab : a ≤ b generalizing a b
-  · rw [abs_sub_comm, abs_sub_comm a b]
-    exact this hb ha (le_of_not_ge hab)
-  rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (Real.exp_le_exp.2 hab)), abs_sub_comm,
-    abs_of_nonneg (sub_nonneg.2 hab)]
-  have h1 : Real.exp a = Real.exp b * Real.exp (a - b) := by
-    rw [← Real.exp_add]
-    ring_nf
-  have h2 := Real.add_one_le_exp (a - b)
-  calc Real.exp b - Real.exp a = Real.exp b * (1 - Real.exp (a - b)) := by rw [h1]; ring
-    _ ≤ Real.exp b * (b - a) := mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos _).le
-    _ ≤ Real.exp U * (b - a) :=
-        mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 hb) (sub_nonneg.2 hab)
-
 /-- `|x^r - y^r| ≤ r max(x, y)^{r-1} |x - y|` for `x, y ≥ 0` and `r ≥ 1`. -/
 theorem abs_rpow_sub_rpow_le {x y r : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hr : 1 ≤ r) :
     |x ^ r - y ^ r| ≤ r * max x y ^ (r - 1) * |x - y| := by
@@ -129,7 +112,7 @@ theorem abs_norm_mul_exp_sub_le {F : ℂ → ℂ} {α : ℂ → ℝ} {z w : ℂ}
       (Real.exp_pos _).le hLd
   have h3 : |‖F z‖ * (Real.exp (-α z) - Real.exp (-α w))| ≤ B * (Real.exp U * (A * d)) := by
     rw [abs_mul, abs_of_nonneg (norm_nonneg _)]
-    refine mul_le_mul hFz ((abs_exp_sub_exp_le hUz hUw).trans ?_) (abs_nonneg _) hB
+    refine mul_le_mul hFz ((BD.abs_exp_sub_exp_le hUz hUw).trans ?_) (abs_nonneg _) hB
     refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
     rw [neg_sub_neg, abs_sub_comm]
     exact hα
@@ -140,17 +123,13 @@ theorem abs_norm_mul_exp_sub_le {F : ℂ → ℂ} {α : ℂ → ℝ} {z w : ℂ}
     _ = (L + B * A) * Real.exp U * d := by ring
 
 /-- `|f e^{-h}| ≤ P e^{D + ψ(z)}` at a point `ζ` where `|f| e^{-ψ} ≤ P` and
-`|ψ(ζ) - ψ(z) - Re h(ζ)| ≤ D`. -/
+`|ψ(ζ) - ψ(z) - Re h(ζ)| ≤ D` (from `BD.norm_mul_cexp_neg_le`). -/
 theorem norm_mul_cexp_neg_le {f h : ℂ → ℂ} {ψ : ℂ → ℝ} {z ζ : ℂ} {P D : ℝ}
     (hP : ‖f ζ‖ * Real.exp (-ψ ζ) ≤ P) (hD : |ψ ζ - ψ z - (h ζ).re| ≤ D) :
     ‖f ζ * Complex.exp (-h ζ)‖ ≤ P * Real.exp (D + ψ z) := by
-  have hP0 : 0 ≤ P := le_trans (by positivity) hP
-  have h1 : ‖f ζ * Complex.exp (-h ζ)‖ =
-      ‖f ζ‖ * Real.exp (-ψ ζ) * Real.exp (ψ ζ - (h ζ).re) := by
-    rw [norm_mul, Complex.norm_exp, Complex.neg_re, mul_assoc, ← Real.exp_add]
-    ring_nf
-  rw [h1]
-  exact mul_le_mul hP (Real.exp_le_exp.2 (by linarith [(abs_le.1 hD).2])) (Real.exp_pos _).le hP0
+  refine (BD.norm_mul_cexp_neg_le f hD).trans ?_
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, mul_comm]
+  gcongr
 
 /-! ## Complex-variable tools -/
 

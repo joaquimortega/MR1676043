@@ -37,21 +37,6 @@ namespace SM
 
 /-! ## Elementary helpers -/
 
-/-- Absorption of the error term: if `N < ∞`, `K c ≤ 1/2` and `N ≤ K (S + c N)`, then
-`N ≤ 2 K S`. -/
-private theorem le_two_mul_of_le_mul_add' {N S c K : ℝ≥0∞} (hN : N ≠ ∞) (hc : K * c ≤ 2⁻¹)
-    (h : N ≤ K * (S + c * N)) : N ≤ 2 * (K * S) := by
-  have hN' : 2⁻¹ * N ≠ ∞ := ENNReal.mul_ne_top (by simp) hN
-  have h1 : 2⁻¹ * N + 2⁻¹ * N ≤ K * S + 2⁻¹ * N := by
-    rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
-    calc N ≤ K * (S + c * N) := h
-      _ = K * S + K * c * N := by ring
-      _ ≤ K * S + 2⁻¹ * N := by gcongr
-  have h2 : 2⁻¹ * N ≤ K * S := ENNReal.le_of_add_le_add_right hN' h1
-  calc N = 2 * (2⁻¹ * N) := by
-        rw [← mul_assoc, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
-    _ ≤ 2 * (K * S) := by gcongr
-
 /-- A small parameter: for `A ≥ 0` there is `t ∈ (0, 1/4]` with `A t ≤ 1/2`. -/
 private theorem exists_small_param {A : ℝ} (hA : 0 ≤ A) :
     ∃ t : ℝ, 0 < t ∧ t ≤ 1 / 4 ∧ A * t ≤ 1 / 2 := by
@@ -60,13 +45,6 @@ private theorem exists_small_param {A : ℝ} (hA : 0 ≤ A) :
     linarith
   · rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
     linarith
-
-/-- `a x ≤ 1/2` in `ℝ` gives `a · ofReal x ≤ 2⁻¹` in `ℝ≥0∞`. -/
-private theorem coe_mul_ofReal_le_inv_two {a : ℝ≥0} {x : ℝ} (h : (a : ℝ) * x ≤ 1 / 2) :
-    (a : ℝ≥0∞) * ENNReal.ofReal x ≤ 2⁻¹ := by
-  rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul a.coe_nonneg]
-  refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
-  rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
 
 /-- A choice of a point of `P` in every square of the grid of side `σ` that meets `P`. -/
 private theorem exists_pts (σ : ℝ) (P : Set ℂ) :
@@ -80,21 +58,6 @@ private theorem exists_pts (σ : ℝ) (P : Set ℂ) :
     · exact ⟨0, fun h ↦ absurd h hne⟩
   choose pts hpts using h
   exact ⟨pts, hpts⟩
-
-/-! ## The two inequalities of a sampling measure -/
-
-/-- The upper inequality of a sampling measure: it is a Carleson measure. -/
-theorem IsSamplingMeasure.isCarlesonMeasure {φ : ℂ → ℝ} {p : ℝ} {μ : Measure ℂ}
-    (hμ : IsSamplingMeasure φ p μ) : IsCarlesonMeasure φ p μ := by
-  obtain ⟨K, -, hK⟩ := hμ
-  exact ⟨K, fun f hf ↦ (hK f hf).2⟩
-
-/-- The lower inequality of a sampling measure: it satisfies a reverse Carleson inequality. -/
-theorem IsSamplingMeasure.isReverseCarlesonMeasure {φ : ℂ → ℝ} {p : ℝ} {μ : Measure ℂ}
-    (hμ : IsSamplingMeasure φ p μ) : IsReverseCarlesonMeasure φ p μ := by
-  obtain ⟨K, hK0, hK⟩ := hμ
-  exact ⟨K, fun f hf ↦
-    (ENNReal.inv_mul_le_iff (ENNReal.coe_ne_zero.2 hK0.ne') ENNReal.coe_ne_top).1 (hK f hf).1⟩
 
 /-! ## Erasing the light squares -/
 
@@ -112,7 +75,7 @@ theorem exists_isReverseCarlesonMeasure_restrict_compl_lightUnion {φ : ℂ → 
   refine ⟨ε, hε, 2 * K, fun f hf ↦ ?_⟩
   have hc : (K : ℝ≥0∞) * (K₃ * ENNReal.ofReal (18 * ε)) ≤ 2⁻¹ := by
     rw [← mul_assoc, ← ENNReal.coe_mul]
-    exact coe_mul_ofReal_le_inv_two (by push_cast; linarith)
+    exact coe_mul_ofReal_le_inv (by push_cast; linarith)
   have hL := hK₃ φ ν m hφ μ (lightUnion μ ε) _ (measure_lightUnion_inter_ball_le μ ε) f hf.1
   have h1 : weightedIntegral φ p volume f ≤
       K * (weightedIntegral φ p (μ.restrict (lightUnion μ ε)ᶜ) f +
@@ -122,7 +85,7 @@ theorem exists_isReverseCarlesonMeasure_restrict_compl_lightUnion {φ : ℂ → 
     gcongr
   calc weightedIntegral φ p volume f
       ≤ 2 * (K * weightedIntegral φ p (μ.restrict (lightUnion μ ε)ᶜ) f) :=
-        le_two_mul_of_le_mul_add' hf.2.ne hc h1
+        le_two_mul_of_le_add_mul hf.2.ne hc (h1.trans_eq (by ring))
     _ = ((2 * K : ℝ≥0) : ℝ≥0∞) * weightedIntegral φ p (μ.restrict (lightUnion μ ε)ᶜ) f := by
         push_cast
         ring
@@ -148,9 +111,7 @@ theorem exists_isSamplingSeq_subset {φ : ℂ → ℝ} {ν : Measure ℂ} {m M :
   have hnull : ∀ j k, ¬(gridSquare σ 0 j k ∩ P).Nonempty → μ (gridSquare σ 0 j k) = 0 :=
     fun j k h ↦ measure_mono_null (t := Pᶜ) (fun z hz hzP ↦ h ⟨z, hz, hzP⟩) hP
   have hσ1 : σ ≤ 1 := by linarith
-  have hρ : √2 * σ ≤ 1 / 2 := by
-    have : √2 < 2 := (Real.sqrt_lt' two_pos).2 (by norm_num)
-    nlinarith
+  have hρ : √2 * σ ≤ 1 / 2 := by nlinarith [Real.sqrt_two_lt_three_halves]
   have hd : ∀ j k, μ (gridSquare σ 0 j k) ≠ 0 → ∀ z ∈ gridSquare σ 0 j k,
       dist z (pts j k) ≤ √2 * σ := by
     intro j k h0 z hz
@@ -163,7 +124,7 @@ theorem exists_isSamplingSeq_subset {φ : ℂ → ℝ} {ν : Measure ℂ} {m M :
       push_cast
       ring
     rw [e]
-    exact coe_mul_ofReal_le_inv_two (by push_cast; linarith)
+    exact coe_mul_ofReal_le_inv (by push_cast; linarith)
   have hrevΓ : IsReverseCarlesonMeasure φ p (countMeasure Γ₀) := by
     refine ⟨2 * (K * C), fun f hf ↦ ?_⟩
     have h1 := (hK₄ φ ν m hφ μ C hC σ 0 hσ (√2 * σ) hρ pts hd f hf.1).1
@@ -178,7 +139,7 @@ theorem exists_isSamplingSeq_subset {φ : ℂ → ℝ} {ν : Measure ℂ} {m M :
       exact h1.trans (by gcongr)
     calc weightedIntegral φ p volume f
         ≤ 2 * (K * (C * weightedIntegral φ p (countMeasure Γ₀) f)) :=
-          le_two_mul_of_le_mul_add' hf.2.ne hc h3
+          le_two_mul_of_le_add_mul hf.2.ne hc (h3.trans_eq (by ring))
       _ = ((2 * (K * C) : ℝ≥0) : ℝ≥0∞) * weightedIntegral φ p (countMeasure Γ₀) f := by
           push_cast
           ring

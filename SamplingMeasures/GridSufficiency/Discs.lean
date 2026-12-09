@@ -3,7 +3,8 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import SamplingMeasures.Discretization
+import SamplingMeasures.Bridge
+import SamplingMeasures.Grid
 
 /-!
 # M09, part 3 — From blocks to discs
@@ -71,7 +72,7 @@ theorem measure_cell_le {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ} (hφ :
         ENNReal.ofReal (6 * M / (m * ((K : ℝ) + 3))) *
           ν (gridSquare (((K : ℝ) + 3) * r) 0 a b) := by
   have hm := hφ.hm
-  have hM : 0 < M := hm.trans_le hφ.hmM
+  have hM := hφ.M_pos
   set P : ℝ := (K : ℝ) + 3
   have hPpos : 0 < P := by positivity
   set cell := gridSquare (P * r) 0 a b
@@ -108,15 +109,11 @@ theorem measure_ball_le_add {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) (z : ℂ) {R d : ℝ} (hd : 0 ≤ d) (hdR : d ≤ R) :
     ν (ball z R) ≤ ν (ball z (R - d)) + ENNReal.ofReal (2 * M * d / (m * R)) * ν (ball z R) := by
   have hm := hφ.hm
-  have hM : 0 < M := hm.trans_le hφ.hmM
+  have hM := hφ.M_pos
   rcases eq_or_lt_of_le (hd.trans hdR) with hR0 | hR
   · rw [← hR0, ball_zero, measure_empty]
     exact zero_le
   have hsub : ball z (R - d) ⊆ ball z R := ball_subset_ball (by linarith)
-  have hvol : ∀ ρ : ℝ, 0 ≤ ρ → volume (ball z ρ) = ENNReal.ofReal (Real.pi * ρ ^ 2) := by
-    intro ρ hρ
-    rw [Complex.volume_ball, ← ENNReal.ofReal_pow hρ, ← ENNReal.ofReal_coe_nnreal,
-      NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), mul_comm]
   have hreal : M * (Real.pi * R ^ 2 - Real.pi * (R - d) ^ 2) ≤
       2 * M * d / (m * R) * (m * (Real.pi * R ^ 2)) := by
     have e : 2 * M * d / (m * R) * (m * (Real.pi * R ^ 2)) = 2 * M * d * Real.pi * R := by
@@ -130,12 +127,14 @@ theorem measure_ball_le_add {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
           hφ.measure_le _ (measurableSet_ball.diff measurableSet_ball)
       _ = ENNReal.ofReal (M * (Real.pi * R ^ 2 - Real.pi * (R - d) ^ 2)) := by
           rw [measure_sdiff hsub measurableSet_ball.nullMeasurableSet measure_ball_lt_top.ne,
-            hvol R hR.le, hvol (R - d) (by linarith), ← ENNReal.ofReal_sub _ (by positivity),
+            BOC.volume_ball_complex z hR.le, BOC.volume_ball_complex z (by linarith),
+            ← ENNReal.ofReal_sub _ (by positivity),
             ← ENNReal.ofReal_mul hM.le]
       _ ≤ ENNReal.ofReal (2 * M * d / (m * R) * (m * (Real.pi * R ^ 2))) :=
           ENNReal.ofReal_le_ofReal hreal
       _ = ENNReal.ofReal (2 * M * d / (m * R)) * (ENNReal.ofReal m * volume (ball z R)) := by
-          rw [hvol R hR.le, ← ENNReal.ofReal_mul hm.le, ← ENNReal.ofReal_mul (by positivity)]
+          rw [BOC.volume_ball_complex z hR.le, ← ENNReal.ofReal_mul hm.le,
+            ← ENNReal.ofReal_mul (by positivity)]
       _ ≤ ENNReal.ofReal (2 * M * d / (m * R)) * ν (ball z R) := by
           gcongr
           exact hφ.measure_ge _ measurableSet_ball
@@ -198,7 +197,7 @@ theorem le_encard_inter_ball {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hRη : 2 * M * (√2 * (((K : ℝ) + 3) * r)) / (m * R) ≤ η) (z : ℂ) :
     ENNReal.ofReal c * ENNReal.ofReal (1 - 2 * η) * ν (ball z R) ≤ (Γ ∩ ball z R).encard := by
   have hm := hφ.hm
-  have hM : 0 < M := hm.trans_le hφ.hmM
+  have hM := hφ.M_pos
   set s : ℝ := ((K : ℝ) + 3) * r
   have hspos : 0 < s := by positivity
   have hη0 : 0 ≤ η := le_trans (by positivity) hη
@@ -215,9 +214,6 @@ theorem le_encard_inter_ball {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
   set J := discCells s z R
   set T : ℤ × ℤ → Set ℂ := fun ab ↦
     bigSquare r (t ab) K (((K : ℤ) + 3) * ab.1 + 1) (((K : ℤ) + 3) * ab.2 + 1)
-  have hνfin : ν (ball z R) ≠ ⊤ :=
-    ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)
-      (hφ.measure_le _ measurableSet_ball)
   have hdisj : PairwiseDisjoint (↑J) fun ab : ℤ × ℤ ↦ gridSquare s 0 ab.1 ab.2 :=
     (pairwise_disjoint_gridSquare s 0).set_pairwise _
   have h1 : ν (ball z R) ≤ ν (ball z (R - √2 * s)) + ENNReal.ofReal η * ν (ball z R) := by
@@ -244,7 +240,7 @@ theorem le_encard_inter_ball {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
           ENNReal.ofReal η * ν (ball z R) := by gcongr
       _ = ∑ ab ∈ J, ν (T ab) + ENNReal.ofReal (2 * η) * ν (ball z R) := by
           rw [add_assoc, ← add_mul, ← ENNReal.ofReal_add hη0 hη0, two_mul]
-  have h6 := ofReal_one_sub_mul_le (by positivity) h5 hνfin
+  have h6 := ofReal_one_sub_mul_le (by positivity) h5 (hφ.measure_ball_ne_top z R)
   calc ENNReal.ofReal c * ENNReal.ofReal (1 - 2 * η) * ν (ball z R)
       = ENNReal.ofReal c * (ENNReal.ofReal (1 - 2 * η) * ν (ball z R)) := mul_assoc _ _ _
     _ ≤ ENNReal.ofReal c * ∑ ab ∈ J, ν (T ab) := by gcongr
@@ -261,7 +257,7 @@ theorem le_lowerDensity_of_blocks {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : �
       (Γ ∩ bigSquare r 0 (K + 3) (j - 1) (k - 1)).encard) :
     ENNReal.ofReal c * ENNReal.ofReal (1 - 2 * η) ≤ lowerDensity ν Γ := by
   have hm := hφ.hm
-  have hM : 0 < M := hm.trans_le hφ.hmM
+  have hM := hφ.M_pos
   set d : ℝ := √2 * (((K : ℝ) + 3) * r)
   have hdpos : 0 < d := by positivity
   have hηpos : 0 < η := lt_of_lt_of_le (by positivity) hη
@@ -276,13 +272,8 @@ theorem le_lowerDensity_of_blocks {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : �
     rw [div_le_iff₀ (by positivity)] at h1
     rw [div_le_iff₀ (by positivity)]
     linarith
-  have hν0 : ν (ball z R) ≠ 0 :=
-    (lt_of_lt_of_le (ENNReal.mul_pos (ENNReal.ofReal_pos.2 hm).ne'
-      (measure_ball_pos volume z hRpos).ne') (hφ.measure_ge _ measurableSet_ball)).ne'
-  have hνtop : ν (ball z R) ≠ ⊤ :=
-    ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)
-      (hφ.measure_le _ measurableSet_ball)
-  rw [ENNReal.le_div_iff_mul_le (Or.inl hν0) (Or.inl hνtop)]
+  rw [ENNReal.le_div_iff_mul_le (Or.inl (hφ.measure_ball_ne_zero z hRpos))
+    (Or.inl (hφ.measure_ball_ne_top z R))]
   exact le_encard_inter_ball hφ hr hη h hdR hRη z
 
 end SM

@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import SamplingMeasures.Grid
+module
+
+public import SamplingMeasures.Grid
 
 /-!
 # M09, part 2 — Counting heavy squares with a separated set, averaging over the translates
@@ -20,7 +22,7 @@ as soon as `12 σ r / θ < |A|` (outer measure; `A` need not be measurable).
 open MeasureTheory Metric Set Filter
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace SM
 
@@ -67,15 +69,6 @@ theorem card_gridCover_le_four {r σ : ℝ} (hr : 0 < r) (hσ : 2 * σ ≤ r) (t
   calc (gridCover r t γ σ).card ≤ (⌈2 * σ / r⌉₊ + 1) ^ 2 := card_gridCover_le_ceil r t γ σ
     _ ≤ (1 + 1) ^ 2 := by gcongr
     _ = 4 := by norm_num
-
-/-- The area of a "rectangle" `{z | Re z ∈ s, Im z ∈ u}`. -/
-theorem volume_re_im_mem (s u : Set ℝ) :
-    volume {z : ℂ | z.re ∈ s ∧ z.im ∈ u} = volume s * volume u := by
-  have h : {z : ℂ | z.re ∈ s ∧ z.im ∈ u} = Complex.measurableEquivRealProd ⁻¹' (s ×ˢ u) := by
-    ext z
-    simp
-  rw [h, Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv,
-    Measure.volume_eq_prod, Measure.prod_prod]
 
 /-- For a fixed point `x`, the `t ∈ [0, r)` such that `[x - t - σ, x - t + σ]` crosses a point of
 `r ℤ` form a set of length `≤ 6 σ` (three intervals of length `2σ`). -/

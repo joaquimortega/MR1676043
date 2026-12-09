@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import SamplingMeasures.Defs
+module
+
+public import SamplingMeasures.Defs
 
 /-!
 # M04 — Geometry and measure theory of the grid
@@ -15,12 +17,15 @@ p. 561, for `0 < r`:
   (`mem_gridSquare_iff_gridIndex`); the squares are measurable, pairwise disjoint and cover `ℂ`;
 * metric facts: two points of a square are at distance `≤ √2 r`, every point of a square is at
   distance `≤ (√2 / 2) r` from its centre `gridCenter r z₀ j k`;
-* volumes of `gridSquare` and `bigSquare`; `bigSquare r z₀ N j k` is the half-open square of side
-  `N r` with corner `z₀ + r (j + k i)` (`bigSquare_eq`);
+* volumes of rectangles (`volume_re_im_mem`, `volume_rect`), of `gridSquare` and of `bigSquare`;
+  `bigSquare r z₀ N j k` is the half-open square of side `N r` with corner `z₀ + r (j + k i)`
+  (`bigSquare_eq`);
 * refinement: a square of side `r` is the union of the `n²` squares of side `r / n` of indices
   `(n j + a, n k + b)`, `0 ≤ a, b < n` (`bigSquare_div_eq_gridSquare`, `gridSquare_div_subset`);
 * counting: the squares that meet `closedBall w ρ` have their indices in the finite set
-  `gridCover r z₀ w ρ`, of cardinality `≤ (2ρ / r + 2)²`; consequences for the mass of a disc;
+  `gridCover r z₀ w ρ`, of cardinality `≤ (2ρ / r + 2)²` (`card_Icc_floor_le`); consequences for
+  the mass of a disc and of its intersection with a union of light squares
+  (`measure_gridUnion_inter_closedBall_le`);
 * integrals over `ℂ` as sums of integrals over the squares (`lintegral_eq_tsum_gridSquare`);
 * unions of squares (`gridUnion`), points chosen in the squares (`gridPoints`);
 * `heavyCount`: bounds, additivity over blocks, and its interpretation as a number of points.
@@ -31,7 +36,7 @@ See `blueprint/M04_Grid.md`.
 open MeasureTheory Metric Set Filter
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace SM
 
@@ -198,27 +203,28 @@ theorem dist_gridCenter_le {z : ℂ} (hz : z ∈ gridSquare r z₀ j k) :
 theorem gridSquare_subset_ball_gridCenter (hr1 : r ≤ 1) (z₀ : ℂ) (j k : ℤ) :
     gridSquare r z₀ j k ⊆ ball (gridCenter r z₀ j k) 1 := by
   intro z hz
-  have h2 : √2 < 2 := by
-    rw [Real.sqrt_lt' two_pos]
-    norm_num
   rw [mem_ball]
   calc dist z (gridCenter r z₀ j k) ≤ √2 / 2 * r := dist_gridCenter_le hz
     _ ≤ √2 / 2 * 1 := by gcongr
-    _ < 1 := by linarith
+    _ < 1 := by linarith [Real.sqrt_two_lt_three_halves]
 
 /-! ## Volumes -/
+
+/-- The area of a "rectangle" `{z | Re z ∈ s, Im z ∈ u}`. -/
+theorem volume_re_im_mem (s u : Set ℝ) :
+    volume {z : ℂ | z.re ∈ s ∧ z.im ∈ u} = volume s * volume u := by
+  have h : {z : ℂ | z.re ∈ s ∧ z.im ∈ u} = Complex.measurableEquivRealProd ⁻¹' (s ×ˢ u) := by
+    ext z
+    simp
+  rw [h, Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv,
+    Measure.volume_eq_prod, Measure.prod_prod]
 
 /-- The area of a half-open rectangle. -/
 theorem volume_rect (a b c d : ℝ) :
     volume {z : ℂ | a ≤ z.re ∧ z.re < b ∧ c ≤ z.im ∧ z.im < d} =
       ENNReal.ofReal (b - a) * ENNReal.ofReal (d - c) := by
-  have h : {z : ℂ | a ≤ z.re ∧ z.re < b ∧ c ≤ z.im ∧ z.im < d} =
-      Complex.measurableEquivRealProd ⁻¹' (Ico a b ×ˢ Ico c d) := by
-    ext z
-    simp [and_assoc]
-  rw [h, Complex.volume_preserving_equiv_real_prod.measure_preimage
-      (measurableSet_Ico.prod measurableSet_Ico).nullMeasurableSet,
-    Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ico, Real.volume_Ico]
+  rw [← Real.volume_Ico, ← Real.volume_Ico, ← volume_re_im_mem]
+  simp only [mem_Ico, and_assoc]
 
 /-- The area of a half-open rectangle, in coordinates centred at `z₀`. -/
 theorem volume_rect_sub (z₀ : ℂ) (a b c d : ℝ) :
@@ -477,23 +483,26 @@ theorem closedBall_subset_biUnion_gridCover (hr : 0 < r) (z₀ w : ℂ) (ρ : �
     mem_gridCover_of_mem (mem_gridSquare_gridIndex hr z₀ z) (mem_closedBall.1 hz),
     mem_gridSquare_gridIndex hr z₀ z⟩
 
+/-- At most `2ρ/h + 2` integers `n` satisfy `⌊(x - ρ)/h⌋ ≤ n ≤ ⌊(x + ρ)/h⌋`. -/
+theorem card_Icc_floor_le {h : ℝ} (hh : 0 < h) {ρ : ℝ} (hρ : 0 ≤ ρ) (x : ℝ) :
+    ((Finset.Icc ⌊(x - ρ) / h⌋ ⌊(x + ρ) / h⌋).card : ℝ) ≤ 2 * ρ / h + 2 := by
+  have h1 : ⌊(x - ρ) / h⌋ ≤ ⌊(x + ρ) / h⌋ := Int.floor_mono (by gcongr; linarith)
+  have h2 : ((⌊(x + ρ) / h⌋ + 1 - ⌊(x - ρ) / h⌋).toNat : ℤ) =
+      ⌊(x + ρ) / h⌋ + 1 - ⌊(x - ρ) / h⌋ := Int.toNat_of_nonneg (by omega)
+  have h2' : ((⌊(x + ρ) / h⌋ + 1 - ⌊(x - ρ) / h⌋).toNat : ℝ) =
+      (⌊(x + ρ) / h⌋ : ℝ) + 1 - ⌊(x - ρ) / h⌋ := by exact_mod_cast h2
+  have h3 := Int.floor_le ((x + ρ) / h)
+  have h4 := Int.lt_floor_add_one ((x - ρ) / h)
+  have h5 : (x + ρ) / h - (x - ρ) / h = 2 * ρ / h := by ring
+  rw [Int.card_Icc, h2']
+  linarith
+
 /-- At most `(2ρ / r + 2)²` squares of side `r` meet a closed disc of radius `ρ`. -/
 theorem card_gridCover_le (hr : 0 < r) {ρ : ℝ} (hρ : 0 ≤ ρ) (z₀ w : ℂ) :
     ((gridCover r z₀ w ρ).card : ℝ) ≤ (2 * ρ / r + 2) ^ 2 := by
-  have key : ∀ x : ℝ, ((Finset.Icc ⌊(x - ρ) / r⌋ ⌊(x + ρ) / r⌋).card : ℝ) ≤ 2 * ρ / r + 2 := by
-    intro x
-    have h1 : ⌊(x - ρ) / r⌋ ≤ ⌊(x + ρ) / r⌋ := Int.floor_mono (by gcongr; linarith)
-    have h2 : ((⌊(x + ρ) / r⌋ + 1 - ⌊(x - ρ) / r⌋).toNat : ℤ) =
-        ⌊(x + ρ) / r⌋ + 1 - ⌊(x - ρ) / r⌋ := Int.toNat_of_nonneg (by omega)
-    have h2' : ((⌊(x + ρ) / r⌋ + 1 - ⌊(x - ρ) / r⌋).toNat : ℝ) =
-        (⌊(x + ρ) / r⌋ : ℝ) + 1 - ⌊(x - ρ) / r⌋ := by exact_mod_cast h2
-    have h3 := Int.floor_le ((x + ρ) / r)
-    have h4 := Int.lt_floor_add_one ((x - ρ) / r)
-    have h5 : (x + ρ) / r - (x - ρ) / r = 2 * ρ / r := by ring
-    rw [Int.card_Icc, h2']
-    linarith
   rw [gridCover, Finset.card_product, Nat.cast_mul, sq]
-  exact mul_le_mul (key _) (key _) (Nat.cast_nonneg _) (by positivity)
+  exact mul_le_mul (card_Icc_floor_le hr hρ _) (card_Icc_floor_le hr hρ _) (Nat.cast_nonneg _)
+    (by positivity)
 
 /-- At most `16 / r²` squares of side `r ≤ 1` meet a closed disc of radius `1`. -/
 theorem card_gridCover_one_le (hr : 0 < r) (hr1 : r ≤ 1) (z₀ w : ℂ) :
@@ -664,6 +673,25 @@ theorem restrict_gridUnion_gridSquare_of_notMem (μ : Measure ℂ) {I : Set (ℤ
     (h : (j, k) ∉ I) : μ.restrict (gridUnion r z₀ I) (gridSquare r z₀ j k) = 0 := by
   rw [Measure.restrict_apply (measurableSet_gridSquare r z₀ j k),
     (disjoint_gridSquare_gridUnion h).inter_eq, measure_empty]
+
+/-- **Light squares, masses, general form.**  If the squares of side `r` with index in `I` have
+mass `≤ δ`, then their union meets `closedBall w ρ` in a set of mass at most `δ` times the number
+of elements of `gridCover r z₀ w ρ`. -/
+theorem measure_gridUnion_inter_closedBall_le {μ : Measure ℂ} {I : Set (ℤ × ℤ)}
+    {δ : ℝ≥0∞} (hI : ∀ jk ∈ I, μ (gridSquare r z₀ jk.1 jk.2) ≤ δ) (w : ℂ) (ρ : ℝ) :
+    μ (gridUnion r z₀ I ∩ closedBall w ρ) ≤ (gridCover r z₀ w ρ).card * δ := by
+  rcases le_or_gt r 0 with hr | hr
+  · rw [gridUnion_eq_empty_of_nonpos hr, empty_inter, measure_empty]
+    exact zero_le
+  have h : ∀ j k, μ.restrict (gridUnion r z₀ I) (gridSquare r z₀ j k) ≤ δ := by
+    intro j k
+    by_cases hjk : (j, k) ∈ I
+    · rw [restrict_gridUnion_gridSquare_of_mem μ hjk]
+      exact hI (j, k) hjk
+    · rw [restrict_gridUnion_gridSquare_of_notMem μ hjk]
+      exact zero_le
+  have h' := measure_closedBall_le_card_mul hr h w ρ
+  rwa [Measure.restrict_apply measurableSet_closedBall, inter_comm] at h'
 
 /-! ## Points chosen in the squares -/
 
@@ -848,37 +876,20 @@ theorem encard_gridPoints_inter_bigSquare {μ : Measure ℂ} {δ : ℝ} {pts : �
     (j k : ℤ) :
     (gridPoints pts (heavySet μ r z₀ δ) ∩ bigSquare r z₀ N j k).encard =
       heavyCount μ r z₀ δ N j k := by
-  classical
-  set B : Finset (ℕ × ℕ) := (Finset.range N ×ˢ Finset.range N).filter fun ab : ℕ × ℕ ↦
-    ENNReal.ofReal δ ≤ μ (gridSquare r z₀ (j + ab.1) (k + ab.2)) with hB
-  have hmemB : ∀ a b : ℕ, (a, b) ∈ B ↔ (a < N ∧ b < N) ∧ (j + a, k + b) ∈ heavySet μ r z₀ δ := by
-    intro a b
-    simp only [hB, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+  have hblock : ∀ jk ∈ heavySet μ r z₀ δ, pts jk.1 jk.2 ∈ bigSquare r z₀ N j k ↔
+      jk ∈ Ico j (j + N) ×ˢ Ico k (k + N) := fun jk hjk ↦ by
+    have hr := pos_of_mem_gridSquare (hpts jk hjk)
+    rw [mem_bigSquare_iff_gridIndex hr, (mem_gridSquare_iff_gridIndex hr).1 (hpts jk hjk)]
     rfl
-  have hcard : heavyCount μ r z₀ δ N j k = B.card := by
-    unfold heavyCount
-    congr
   have himg : gridPoints pts (heavySet μ r z₀ δ) ∩ bigSquare r z₀ N j k =
-      (fun ab : ℕ × ℕ ↦ pts (j + ab.1) (k + ab.2)) '' (B : Set (ℕ × ℕ)) := by
+      (fun jk : ℤ × ℤ ↦ pts jk.1 jk.2) ''
+        (heavySet μ r z₀ δ ∩ (Ico j (j + N) ×ˢ Ico k (k + N))) := by
     ext c
     constructor
     · rintro ⟨⟨jk, hjk, rfl⟩, hc⟩
-      obtain ⟨a, ha, b, hb, hab⟩ := mem_bigSquare_iff.1 hc
-      have e : jk = (j + a, k + b) := eq_of_mem_gridSquare (hpts jk hjk) hab
-      subst e
-      exact ⟨(a, b), Finset.mem_coe.2 ((hmemB a b).2 ⟨⟨ha, hb⟩, hjk⟩), rfl⟩
-    · rintro ⟨⟨a, b⟩, hab, rfl⟩
-      obtain ⟨⟨ha, hb⟩, hheavy⟩ := (hmemB a b).1 (Finset.mem_coe.1 hab)
-      exact ⟨⟨(j + a, k + b), hheavy, rfl⟩,
-        gridSquare_subset_bigSquare ha hb r z₀ j k (hpts (j + a, k + b) hheavy)⟩
-  have hinj : InjOn (fun ab : ℕ × ℕ ↦ pts (j + ab.1) (k + ab.2)) (B : Set (ℕ × ℕ)) := by
-    rintro ⟨a, b⟩ hab ⟨a', b'⟩ hab' h
-    have h1 := hpts (j + a, k + b) ((hmemB a b).1 (Finset.mem_coe.1 hab)).2
-    have h2 := hpts (j + a', k + b') ((hmemB a' b').1 (Finset.mem_coe.1 hab')).2
-    rw [show pts (j + a) (k + b) = pts (j + a') (k + b') from h] at h1
-    have e := eq_of_mem_gridSquare h1 h2
-    simp only [Prod.mk.injEq, add_right_inj, Nat.cast_inj] at e
-    exact Prod.ext e.1 e.2
-  rw [himg, hinj.encard_image, encard_coe_eq_coe_finsetCard, hcard]
+      exact ⟨jk, ⟨hjk, (hblock jk hjk).1 hc⟩, rfl⟩
+    · rintro ⟨jk, ⟨hjk, hc⟩, rfl⟩
+      exact ⟨⟨jk, hjk, rfl⟩, (hblock jk hjk).2 hc⟩
+  rw [himg, ((injOn_gridPoints hpts).mono inter_subset_left).encard_image, heavyCount_eq_encard]
 
 end SM

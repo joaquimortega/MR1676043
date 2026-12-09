@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import SamplingMeasures.Grid
+module
+
+public import SamplingMeasures.Grid
 
 /-!
 # M09, part 1 — Common parameters for the translates of a grid; maximal separated sets
@@ -24,7 +26,7 @@ Steps 0 and 2 of `blueprint/M09_GridSufficiency.md`.
 open MeasureTheory Metric Set Filter
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace SM
 

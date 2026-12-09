@@ -182,26 +182,10 @@ theorem abs_weightedIntegral_sub_tsum_le (M p : ℝ) (hM : 0 < M) (hp : 1 ≤ p)
   exact ⟨K, fun φ ν m hφ μ C hC r z₀ hr ρ hρ pts hpts f hf ↦
     hK φ ν m hφ μ C hC r z₀ hr ρ hρ pts (fun j k _ ↦ hpts j k) f hf.1⟩
 
-/-! ## Light squares -/
+/-! ## Light squares
 
-/-- **Light squares, masses, general form.**  If the squares of side `r` with index in `I` have
-mass `≤ δ`, then their union meets `closedBall w ρ` in a set of mass at most `δ` times the number
-of elements of `gridCover r z₀ w ρ`. -/
-theorem measure_gridUnion_inter_closedBall_le {μ : Measure ℂ} {I : Set (ℤ × ℤ)}
-    {δ : ℝ≥0∞} (hI : ∀ jk ∈ I, μ (gridSquare r z₀ jk.1 jk.2) ≤ δ) (w : ℂ) (ρ : ℝ) :
-    μ (gridUnion r z₀ I ∩ closedBall w ρ) ≤ (gridCover r z₀ w ρ).card * δ := by
-  rcases le_or_gt r 0 with hr | hr
-  · rw [gridUnion_eq_empty_of_nonpos hr, empty_inter, measure_empty]
-    exact zero_le
-  have h : ∀ j k, μ.restrict (gridUnion r z₀ I) (gridSquare r z₀ j k) ≤ δ := by
-    intro j k
-    by_cases hjk : (j, k) ∈ I
-    · rw [restrict_gridUnion_gridSquare_of_mem μ hjk]
-      exact hI (j, k) hjk
-    · rw [restrict_gridUnion_gridSquare_of_notMem μ hjk]
-      exact zero_le
-  have h' := measure_closedBall_le_card_mul hr h w ρ
-  rwa [Measure.restrict_apply measurableSet_closedBall, inter_comm] at h'
+The general form for closed discs, `measure_gridUnion_inter_closedBall_le`, is in
+`SamplingMeasures/Grid.lean`. -/
 
 /-- **Light squares, masses** (p. 564).  If the squares of side `r ≤ 1` with index in `I` have
 mass `≤ δ`, then their union meets every unit disc in a set of mass `≤ (16 / r²) δ`. -/
@@ -253,16 +237,6 @@ theorem heavy_weight_bounds {μ : Measure ℂ} (hr1 : r ≤ 1) {C : ℝ≥0∞}
       μ.restrict (gridUnion r z₀ (heavySet μ r z₀ δ)) (gridSquare r z₀ j k) ≤ C := by
   rw [restrict_gridUnion_gridSquare_of_mem μ h]
   exact ⟨h, measure_gridSquare_le_of_ball_le hr1 hC z₀ j k⟩
-
-/-- The mass given by `∑_{γ ∈ Γ} δ_γ` to a measurable set `A` is the number of points of `Γ` in
-`A`. -/
-theorem countMeasure_apply (Γ : Set ℂ) {A : Set ℂ} (hA : MeasurableSet A) :
-    countMeasure Γ A = (Γ ∩ A).encard := by
-  rw [countMeasure, Measure.sum_apply _ hA]
-  simp only [Measure.dirac_apply' _ hA]
-  rw [tsum_subtype Γ (A.indicator (1 : ℂ → ℝ≥0∞)), Set.indicator_indicator, ← tsum_subtype,
-    ← ENNReal.tsum_set_one]
-  rfl
 
 /-- A set of points chosen one in each square of side `r` (for the squares with index in `I`)
 has at most `#(gridCover r z₀ w ρ)` points in `closedBall w ρ`. -/

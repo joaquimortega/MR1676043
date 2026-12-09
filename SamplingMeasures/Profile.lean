@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import SamplingMeasures.Grid
+module
+
+public import SamplingMeasures.Grid
 
 /-!
 # M05 — Points where a measure has mass at all scales
@@ -26,7 +28,7 @@ See `blueprint/M05_Profile.md`.
 open MeasureTheory Metric Set Filter
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace SM
 
@@ -68,17 +70,8 @@ theorem measure_gridUnion_lightSet_inter_ball_le (μ : Measure ℂ) (ε : ℝ) (
   calc μ (gridUnion ((1 / 2 : ℝ) ^ k) 0 (lightSet μ ε k) ∩ ball w 1)
       ≤ μ (gridUnion ((1 / 2 : ℝ) ^ k) 0 (lightSet μ ε k) ∩ closedBall w 1) :=
         measure_mono (inter_subset_inter_right _ ball_subset_closedBall)
-    _ ≤ (gridCover ((1 / 2 : ℝ) ^ k) 0 w 1).card * ENNReal.ofReal (ε * (1 / 8 : ℝ) ^ k) := by
-        have h : ∀ j l, μ.restrict (gridUnion ((1 / 2 : ℝ) ^ k) 0 (lightSet μ ε k))
-            (gridSquare ((1 / 2 : ℝ) ^ k) 0 j l) ≤ ENNReal.ofReal (ε * (1 / 8 : ℝ) ^ k) := by
-          intro j l
-          by_cases hjl : (j, l) ∈ lightSet μ ε k
-          · rw [restrict_gridUnion_gridSquare_of_mem μ hjl]
-            exact le_of_lt hjl
-          · rw [restrict_gridUnion_gridSquare_of_notMem μ hjl]
-            exact zero_le
-        have h' := measure_closedBall_le_card_mul (by positivity) h w 1
-        rwa [Measure.restrict_apply measurableSet_closedBall, inter_comm] at h'
+    _ ≤ (gridCover ((1 / 2 : ℝ) ^ k) 0 w 1).card * ENNReal.ofReal (ε * (1 / 8 : ℝ) ^ k) :=
+        measure_gridUnion_inter_closedBall_le (fun _ hjl ↦ le_of_lt hjl) w 1
     _ ≤ ((9 * 4 ^ k : ℕ) : ℝ≥0∞) * ENNReal.ofReal (ε * (1 / 8 : ℝ) ^ k) := by
         gcongr
         exact card_gridCover_dyadic_le k 0 w

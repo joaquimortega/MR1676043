@@ -24,7 +24,12 @@ Theorem A, uniform peak functions, and the stability of sampling sums.
 * `SM.theoremA`: Theorem A (p. 561), from `BD.theorem1`.
 * `SM.exists_peak`, `SM.oscillation_sum`: the two further tools quoted from [OS98].
 * elementary properties of `SM.weightedIntegral` (monotonicity, additivity in the measure,
-  measurability of the integrand) and of `SM.lowerDensity`.
+  measurability of the integrand), of `SM.countMeasure` (`SM.countMeasure_apply`) and of
+  `SM.lowerDensity`.
+* facts used throughout M05–M10: the mass of discs and of sets of finite or positive area for a
+  bounded-Laplacian weight (`SM.IsBoundedLapWeight.measure_ne_top`, `…measure_ne_zero`,
+  `…ofReal_mul_le_measure_ball`), and the absorption of small error terms in `ℝ≥0∞`
+  (`SM.le_two_mul_of_le_add_mul`, `SM.coe_mul_ofReal_le_inv`).
 
 See `blueprint/M01_Bridge.md`.
 -/
@@ -130,6 +135,16 @@ theorem weightedIntegral_countMeasure (φ : ℂ → ℝ) (p : ℝ) (Γ : Set ℂ
   rw [countMeasure, weightedIntegral_sum_measure]
   exact tsum_congr fun γ ↦ weightedIntegral_dirac φ p γ f
 
+/-- The mass given by `∑_{γ ∈ Γ} δ_γ` to a measurable set `A` is the number of points of `Γ` in
+`A`. -/
+theorem countMeasure_apply (Γ : Set ℂ) {A : Set ℂ} (hA : MeasurableSet A) :
+    countMeasure Γ A = (Γ ∩ A).encard := by
+  rw [countMeasure, Measure.sum_apply _ hA]
+  simp only [Measure.dirac_apply' _ hA]
+  rw [tsum_subtype Γ (A.indicator (1 : ℂ → ℝ≥0∞)), Set.indicator_indicator, ← tsum_subtype,
+    ← ENNReal.tsum_set_one]
+  rfl
+
 /-! ## Norms of [OS98] as `p`-th roots -/
 
 /-- `∫ |f|^p e^{-pφ} dμ` is the `p`-th power of the `L^p(μ)` norm of `f e^{-φ}`. -/
@@ -181,12 +196,64 @@ theorem rpow_le_coe_rpow_mul_rpow_iff {p : ℝ} (hp : 0 < p) (C : ℝ≥0) (a b 
   rw [ENNReal.coe_rpow_of_nonneg _ hp.le, ← ENNReal.mul_rpow_of_nonneg _ _ hp.le,
     ENNReal.rpow_le_rpow_iff hp]
 
+/-! ## Absorption of small error terms in `ℝ≥0∞` -/
+
+/-- Absorption in `ℝ≥0∞`: if `x ≤ a + e x` with `x < ∞` and `e ≤ 1/2`, then `x ≤ 2 a`. -/
+theorem le_two_mul_of_le_add_mul {x a e : ℝ≥0∞} (hx : x ≠ ∞) (he : e ≤ 2⁻¹)
+    (h : x ≤ a + e * x) : x ≤ 2 * a := by
+  have h1 : x ≤ a + x / 2 := by
+    refine h.trans (add_le_add le_rfl ?_)
+    rw [ENNReal.div_eq_inv_mul]
+    gcongr
+  have h2 : x / 2 ≤ a := by
+    rw [← ENNReal.sub_half hx]
+    exact tsub_le_iff_right.2 h1
+  calc x = 2 * (x / 2) := (ENNReal.mul_div_cancel two_ne_zero ENNReal.ofNat_ne_top).symm
+    _ ≤ 2 * a := by gcongr
+
+/-- `a x ≤ 1/n` in `ℝ` gives `a · ofReal x ≤ n⁻¹` in `ℝ≥0∞` (`n ≥ 2` a numeral): the form in
+which the smallness conditions on the parameters are checked before an absorption. -/
+theorem coe_mul_ofReal_le_inv {a : ℝ≥0} {x : ℝ} {n : ℕ} [n.AtLeastTwo]
+    (h : (a : ℝ) * x ≤ 1 / ofNat(n)) : (a : ℝ≥0∞) * ENNReal.ofReal x ≤ (ofNat(n) : ℝ≥0∞)⁻¹ := by
+  rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul a.coe_nonneg]
+  refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
+  rw [one_div, ENNReal.ofReal_inv_of_pos Nat.ofNat_pos, ENNReal.ofReal_ofNat]
+
 /-! ## Weights and Fock spaces -/
 
 /-- The upper bound `M` of a bounded-Laplacian weight is positive. -/
 theorem IsBoundedLapWeight.M_pos {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
     (hφ : IsBoundedLapWeight φ ν m M) : 0 < M :=
   hφ.hm.trans_le hφ.hmM
+
+/-- A bounded-Laplacian weight gives finite mass to the measurable sets of finite area. -/
+theorem IsBoundedLapWeight.measure_ne_top {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) {E : Set ℂ} (hE : MeasurableSet E) (h : volume E ≠ ∞) :
+    ν E ≠ ∞ :=
+  ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h) (hφ.measure_le E hE)
+
+/-- A bounded-Laplacian weight gives positive mass to the measurable sets of positive area. -/
+theorem IsBoundedLapWeight.measure_ne_zero {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) {E : Set ℂ} (hE : MeasurableSet E) (h : volume E ≠ 0) :
+    ν E ≠ 0 :=
+  (lt_of_lt_of_le (ENNReal.mul_pos (ENNReal.ofReal_pos.2 hφ.hm).ne' h) (hφ.measure_ge E hE)).ne'
+
+/-- `ν(D(z, R)) ≥ m π R²` for `R ≥ 0`. -/
+theorem IsBoundedLapWeight.ofReal_mul_le_measure_ball {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) (z : ℂ) {R : ℝ} (hR : 0 ≤ R) :
+    ENNReal.ofReal (m * Real.pi * R ^ 2) ≤ ν (ball z R) := by
+  refine le_trans (le_of_eq ?_) (hφ.measure_ge _ measurableSet_ball)
+  rw [BOC.volume_ball_complex z hR, ← ENNReal.ofReal_mul hφ.hm.le, mul_assoc]
+
+/-- `ν(D(z, R)) > 0` for `R > 0`. -/
+theorem IsBoundedLapWeight.measure_ball_ne_zero {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) (z : ℂ) {R : ℝ} (hR : 0 < R) : ν (ball z R) ≠ 0 :=
+  hφ.measure_ne_zero measurableSet_ball (measure_ball_pos volume z hR).ne'
+
+/-- `ν(D(z, R)) < ∞`. -/
+theorem IsBoundedLapWeight.measure_ball_ne_top {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
+    (hφ : IsBoundedLapWeight φ ν m M) (z : ℂ) (R : ℝ) : ν (ball z R) ≠ ∞ :=
+  hφ.measure_ne_top measurableSet_ball measure_ball_lt_top.ne
 
 /-- A weight of this paper is a weight of [OS98] after dividing the Laplacian measure by `4`. -/
 theorem IsBoundedLapWeight.toBD {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
@@ -229,10 +296,6 @@ theorem isSeparated_iff_bd (Γ : Set ℂ) : IsSeparated Γ ↔ BD.IsSeparated Γ
 theorem isFiniteUnionSeparated_iff_bd (Γ : Set ℂ) :
     IsFiniteUnionSeparated Γ ↔ BD.IsFiniteUnionSeparated Γ :=
   Iff.rfl
-
-/-- A uniformly separated sequence is countable. -/
-theorem IsSeparated.countable {Γ : Set ℂ} (hΓ : IsSeparated Γ) : Γ.Countable :=
-  BOC.IsSeparated.countable hΓ
 
 /-- The critical density `2/π` of [OS98] is `4` times the critical density `1/(2π)` of this
 paper. -/

@@ -14,7 +14,8 @@ uniformly separated sequence of lower density `> 1/(2π)`, then `μ` is a sampli
 ## Main statements
 
 * `SM.IsCarlesonMeasure.isSamplingMeasure`: a Carleson measure that satisfies a reverse Carleson
-  inequality is a sampling measure.
+  inequality is a sampling measure; conversely (`SM.IsSamplingMeasure.isCarlesonMeasure`,
+  `SM.IsSamplingMeasure.isReverseCarlesonMeasure`).
 * `SM.pairwise_disjoint_ball_of_separated`: discs of radius `≤ σ/2` centred at the points of a
   `σ`-separated set are pairwise disjoint.
 * `SM.mul_tsum_le_weightedIntegral`: `δ ∑_Γ F(q_γ) ≤ ∫ F dμ` when the discs `D(γ, η)` are pairwise
@@ -49,6 +50,19 @@ theorem IsCarlesonMeasure.isSamplingMeasure {φ : ℂ → ℝ} {p : ℝ} {μ : M
     exact le_add_self.trans le_self_add
   · gcongr
     exact le_self_add.trans le_self_add
+
+/-- The upper inequality of a sampling measure: it is a Carleson measure. -/
+theorem IsSamplingMeasure.isCarlesonMeasure {φ : ℂ → ℝ} {p : ℝ} {μ : Measure ℂ}
+    (hμ : IsSamplingMeasure φ p μ) : IsCarlesonMeasure φ p μ := by
+  obtain ⟨K, -, hK⟩ := hμ
+  exact ⟨K, fun f hf ↦ (hK f hf).2⟩
+
+/-- The lower inequality of a sampling measure: it satisfies a reverse Carleson inequality. -/
+theorem IsSamplingMeasure.isReverseCarlesonMeasure {φ : ℂ → ℝ} {p : ℝ} {μ : Measure ℂ}
+    (hμ : IsSamplingMeasure φ p μ) : IsReverseCarlesonMeasure φ p μ := by
+  obtain ⟨K, hK0, hK⟩ := hμ
+  exact ⟨K, fun f hf ↦
+    (ENNReal.inv_mul_le_iff (ENNReal.coe_ne_zero.2 hK0.ne') ENNReal.coe_ne_top).1 (hK f hf).1⟩
 
 /-! ## Discs centred at a separated sequence -/
 
@@ -135,21 +149,6 @@ private theorem tsum_le_tsum_perturbed_add (φ : ℂ → ℝ) (p : ℝ) (f : ℂ
   refine tsum_le_tsum fun γ ↦ le_trans (ENNReal.ofReal_le_ofReal ?_) ENNReal.ofReal_add_le
   linarith [neg_abs_le (‖f (q γ)‖ ^ p * Real.exp (-p * φ (q γ)) - ‖f γ‖ ^ p * Real.exp (-p * φ γ))]
 
-/-- Absorption of the error term: if `N < ∞`, `K c ≤ 1/2` and `N ≤ K (S + c N)`, then
-`N ≤ 2 K S`. -/
-private theorem le_two_mul_of_le_mul_add {N S c : ℝ≥0∞} {K : ℝ≥0} (hN : N ≠ ∞)
-    (hc : K * c ≤ 2⁻¹) (h : N ≤ K * (S + c * N)) : N ≤ 2 * (K * S) := by
-  have hN' : 2⁻¹ * N ≠ ∞ := ENNReal.mul_ne_top (by simp) hN
-  have h1 : 2⁻¹ * N + 2⁻¹ * N ≤ K * S + 2⁻¹ * N := by
-    rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
-    calc N ≤ K * (S + c * N) := h
-      _ = K * S + K * c * N := by ring
-      _ ≤ K * S + 2⁻¹ * N := by gcongr
-  have h2 : 2⁻¹ * N ≤ K * S := ENNReal.le_of_add_le_add_right hN' h1
-  calc N = 2 * (2⁻¹ * N) := by
-        rw [← mul_assoc, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
-    _ ≤ 2 * (K * S) := by gcongr
-
 /-- **The lower sampling inequality** (NOTEBOOK N-02): if `μ` has mass at every scale, uniformly,
 around the points of a uniformly separated sequence of lower density `> 1/(2π)`, then
 `‖f‖^p_{φ,p} ≤ K ∫ |f|^p e^{-pφ} dμ` for all `f ∈ 𝓕^p_φ`.  No bound on `μ(D(z,1))` is needed. -/
@@ -158,7 +157,7 @@ theorem isReverseCarlesonMeasure_of_concentration {φ : ℂ → ℝ} {ν : Measu
     (hsep : IsSeparated Γ) (hdens : criticalDensity < lowerDensity ν Γ)
     (hconc : ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ γ ∈ Γ, ENNReal.ofReal δ ≤ μ (ball γ η)) :
     IsReverseCarlesonMeasure φ p μ := by
-  have hΓ := hsep.countable
+  have hΓ := BOC.IsSeparated.countable hsep
   obtain ⟨K, hK, hsamp⟩ : IsSamplingSeq φ p Γ := (theoremA hφ hp Γ).2
     ⟨⟨1, fun _ ↦ Γ, fun _ ↦ hsep, (iUnion_const Γ).symm⟩, Γ, Subset.rfl, hsep, hdens⟩
   obtain ⟨σ, hσ, hσsep⟩ := hsep
@@ -166,10 +165,7 @@ theorem isReverseCarlesonMeasure_of_concentration {φ : ℂ → ℝ} {ν : Measu
   obtain ⟨η, hη, hη2, hησ, hηK⟩ := exists_radius hσ hC₀ K
   obtain ⟨δ, hδ, hmass⟩ := hconc η hη
   have hδ' : 0 < Real.toNNReal δ := Real.toNNReal_pos.2 hδ
-  have hKη : (K : ℝ≥0∞) * ENNReal.ofReal (C₀ * η) ≤ 2⁻¹ := by
-    rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul K.coe_nonneg]
-    refine (ENNReal.ofReal_le_ofReal hηK).trans_eq ?_
-    rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
+  have hKη : (K : ℝ≥0∞) * ENNReal.ofReal (C₀ * η) ≤ 2⁻¹ := coe_mul_ofReal_le_inv hηK
   refine ⟨2 * K * (Real.toNNReal δ)⁻¹, fun f hf ↦ ?_⟩
   obtain ⟨q, hqd, hqmin⟩ := exists_minimiser hφ.subharmonic.continuous (zero_le_one.trans hp)
     hf.1.continuous Γ hη.le
@@ -180,10 +176,14 @@ theorem isReverseCarlesonMeasure_of_concentration {φ : ℂ → ℝ} {ν : Measu
     exact (hsamp f hf).1
   have h2 : weightedIntegral φ p volume f ≤
       2 * (K * ∑' γ : Γ, ENNReal.ofReal (‖f (q γ)‖ ^ p * Real.exp (-p * φ (q γ)))) := by
-    refine le_two_mul_of_le_mul_add hf.2.ne hKη (h1.trans ?_)
-    gcongr
-    exact (tsum_le_tsum_perturbed_add φ p f q).trans
-      (add_le_add_right (hosc η hη.le hη2 q hqd f hf) _)
+    refine le_two_mul_of_le_add_mul hf.2.ne hKη (h1.trans ?_)
+    calc (K : ℝ≥0∞) * ∑' γ : Γ, ENNReal.ofReal (‖f γ‖ ^ p * Real.exp (-p * φ γ))
+        ≤ K * (∑' γ : Γ, ENNReal.ofReal (‖f (q γ)‖ ^ p * Real.exp (-p * φ (q γ))) +
+            ENNReal.ofReal (C₀ * η) * weightedIntegral φ p volume f) := by
+          gcongr
+          exact (tsum_le_tsum_perturbed_add φ p f q).trans
+            (add_le_add_right (hosc η hη.le hη2 q hqd f hf) _)
+      _ = _ := by ring
   have h3 : ∑' γ : Γ, ENNReal.ofReal (‖f (q γ)‖ ^ p * Real.exp (-p * φ (q γ))) ≤
       (ENNReal.ofReal δ)⁻¹ * weightedIntegral φ p μ f :=
     (ENNReal.mul_le_iff_le_inv (ENNReal.ofReal_pos.2 hδ).ne' ENNReal.ofReal_ne_top).1

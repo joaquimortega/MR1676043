@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import SamplingMeasures.Bridge
+import SamplingMeasures.Grid
 
 /-!
 # M07 — The "if" direction of the printed Theorem is false (N-01)
@@ -75,40 +76,6 @@ theorem IsBoundedLapWeight.of_bd {φ : ℂ → ℝ} {ν' : Measure ℂ} {m' M' :
 theorem isBoundedLapWeight_normSq :
     IsBoundedLapWeight (fun z : ℂ ↦ ‖z‖ ^ 2) ((4 : ℝ≥0∞) • volume) 4 4 := by
   simpa using IsBoundedLapWeight.of_bd (BD.isBoundedLapWeight_quadratic one_pos)
-
-/-! ## Auxiliary measure-theoretic facts -/
-
-/-- The measure `∑_{γ ∈ Γ} δ_γ` counts the points of `Γ`. -/
-private theorem countMeasure_apply_eq_encard (Γ : Set ℂ) {s : Set ℂ} (hs : MeasurableSet s) :
-    countMeasure Γ s = (Γ ∩ s).encard := by
-  have h : ∀ γ : Γ, Measure.dirac (γ : ℂ) s = (Subtype.val ⁻¹' s : Set Γ).indicator 1 γ :=
-    fun γ ↦ Measure.dirac_apply' _ hs
-  rw [countMeasure, Measure.sum_apply _ hs]
-  simp_rw [h]
-  rw [← tsum_subtype]
-  simp only [Pi.one_apply]
-  rw [ENNReal.tsum_set_one, ← Subtype.image_preimage_coe, Subtype.val_injective.encard_image]
-
-/-- The area of a half-open rectangle. -/
-private theorem volume_preimage_Ico_prod (a b c d : ℝ) :
-    volume (Complex.measurableEquivRealProd ⁻¹' (Ico a b ×ˢ Ico c d)) =
-      ENNReal.ofReal (b - a) * ENNReal.ofReal (d - c) := by
-  rw [Complex.volume_preserving_equiv_real_prod.measure_preimage
-      (measurableSet_Ico.prod measurableSet_Ico).nullMeasurableSet,
-    Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ico, Real.volume_Ico]
-
-/-- The area of a disc. -/
-private theorem volume_ball_eq_ofReal (z : ℂ) {R : ℝ} (hR : 0 ≤ R) :
-    volume (ball z R) = ENNReal.ofReal (Real.pi * R ^ 2) := by
-  rw [Complex.volume_ball, ENNReal.ofReal_mul Real.pi_pos.le, ENNReal.ofReal_pow hR, mul_comm,
-    ← NNReal.coe_real_pi, ENNReal.ofReal_coe_nnreal]
-
-/-- The squares of the unit grid with a vertex at `0`. -/
-private theorem gridSquare_one_zero_eq (j k : ℤ) :
-    gridSquare 1 0 j k =
-      Complex.measurableEquivRealProd ⁻¹' (Ico (j : ℝ) (j + 1) ×ˢ Ico (k : ℝ) (k + 1)) := by
-  ext z
-  simp [gridSquare, and_assoc]
 
 /-! ## The atoms -/
 
@@ -227,7 +194,7 @@ theorem cexMeasure_ball_le (z : ℂ) : cexMeasure (ball z 1) ≤ ((9 : ℝ≥0) 
       show ⌊z.re⌋ + 1 + 1 - (⌊z.re⌋ - 1) = 3 by ring,
       show ⌊z.im⌋ + 1 + 1 - (⌊z.im⌋ - 1) = 3 by ring]
     rfl
-  rw [cexMeasure, countMeasure_apply_eq_encard _ measurableSet_ball]
+  rw [cexMeasure, countMeasure_apply _ measurableSet_ball]
   calc ((cexSet ∩ ball z 1).encard : ℝ≥0∞) ≤ ((9 : ℕ∞) : ℝ≥0∞) := ENat.toENNReal_le.2 hcard
     _ = ((9 : ℝ≥0) : ℝ≥0∞) := by simp
 
@@ -244,9 +211,8 @@ theorem densityCondition_cexMeasure :
       exact one_le_cexMeasure_gridSquare _ _
   have hvol : ∀ j k : ℤ, ((4 : ℝ≥0∞) • volume) (bigSquare 1 0 1 j k) = 4 := by
     intro j k
-    have h : bigSquare 1 0 1 j k = gridSquare 1 0 j k := by simp [bigSquare]
-    rw [h, gridSquare_one_zero_eq, smul_apply, smul_eq_mul, volume_preimage_Ico_prod]
-    simp
+    rw [bigSquare_one, smul_apply, smul_eq_mul, volume_gridSquare zero_le_one, one_pow,
+      ENNReal.ofReal_one, mul_one]
   have hcrit : criticalDensity < 1 / 4 := by
     have h4 : (1 / 4 : ℝ≥0∞) = ENNReal.ofReal (1 / 4) := by
       rw [ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one, ENNReal.ofReal_ofNat]
@@ -285,7 +251,9 @@ theorem measurableSet_cexRect (p : ℤ × ℤ) : MeasurableSet (cexRect p) :=
 
 /-- The rectangles have area `2`. -/
 theorem volume_cexRect (p : ℤ × ℤ) : volume (cexRect p) = 2 := by
-  rw [cexRect, volume_preimage_Ico_prod]
+  change volume {z : ℂ | z.re ∈ Ico (2 * (p.1 : ℝ)) (2 * p.1 + 2) ∧
+    z.im ∈ Ico (p.2 : ℝ) (p.2 + 1)} = 2
+  rw [volume_re_im_mem, Real.volume_Ico, Real.volume_Ico]
   simp
 
 /-- The rectangles have diameter `√5 < 3`. -/
@@ -384,7 +352,7 @@ theorem lowerDensity_le_of_subset_cexSet {Γ : Set ℂ} (hΓ : Γ ⊆ cexSet) (h
   filter_upwards [eventually_ge_atTop (50 : ℝ)] with R hR
   refine iInf_le_of_le ((R + 1 + 2 / σ : ℝ) : ℂ) (ENNReal.div_le_of_le_mul ?_)
   have hcount := encard_cexSet_inter_ball_mul_two_le hΓ hσ hsep R
-  rw [volume_ball_eq_ofReal _ (by linarith)] at hcount
+  rw [BOC.volume_ball_complex _ (by linarith)] at hcount
   have hrhs : ENNReal.ofReal (1 / 7 * (4 * (Real.pi * R ^ 2)) * 2) =
       ENNReal.ofReal (1 / 7) * (4 * ENNReal.ofReal (Real.pi * R ^ 2)) * 2 := by
     rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by norm_num),
@@ -393,7 +361,7 @@ theorem lowerDensity_le_of_subset_cexSet {Γ : Set ℂ} (hΓ : Γ ⊆ cexSet) (h
   have hle : Real.pi * (R + 3) ^ 2 ≤ 1 / 7 * (4 * (Real.pi * R ^ 2)) * 2 := by
     nlinarith [mul_le_mul_of_nonneg_left h7 Real.pi_pos.le]
   refine (ENNReal.mul_le_mul_iff_left (c := 2) (by norm_num) (by norm_num)).1 ?_
-  rw [smul_apply, smul_eq_mul, volume_ball_eq_ofReal _ (by linarith), ← hrhs]
+  rw [smul_apply, smul_eq_mul, BOC.volume_ball_complex _ (by linarith), ← hrhs]
   exact hcount.trans (ENNReal.ofReal_le_ofReal hle)
 
 /-- The atoms are not a sampling sequence for the Bargmann–Fock space `𝓕^p_{|z|²}`. -/

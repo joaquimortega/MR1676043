@@ -166,7 +166,7 @@ theorem ofReal_mul_measure_axisSquare_le {φ : ℂ → ℝ} {ν : Measure ℂ} {
       ENNReal.ofReal c₂ * ν (axisSquare (a + 2 * R) (b + 2 * R) (A - 4 * R)) := by
   set S := axisSquare a b A
   set S' := axisSquare (a + 2 * R) (b + 2 * R) (A - 4 * R)
-  have hM0 : 0 ≤ M := hφ.hm.le.trans hφ.hmM
+  have hM0 : 0 ≤ M := hφ.M_pos.le
   have hA0 : 0 ≤ A := by linarith
   have hS : MeasurableSet S := measurableSet_axisSquare a b A
   have hS' : MeasurableSet S' := measurableSet_axisSquare _ _ _
@@ -179,8 +179,7 @@ theorem ofReal_mul_measure_axisSquare_le {φ : ℂ → ℝ} {ν : Measure ℂ} {
   have hvSfin : volume S ≠ ∞ := by
     rw [hvS]
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
-  have hνSfin : ν S ≠ ∞ :=
-    ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hvSfin) (hφ.measure_le S hS)
+  have hνSfin : ν S ≠ ∞ := hφ.measure_ne_top hS hvSfin
   have hνS'fin : ν S' ≠ ∞ := ne_top_of_le_ne_top hνSfin (measure_mono hsub)
   have hνDfin : ν (S \ S') ≠ ∞ := ne_top_of_le_ne_top hνSfin (measure_mono sdiff_subset)
   have hvS'fin : volume S' ≠ ∞ := ne_top_of_le_ne_top hvSfin (measure_mono hsub)
@@ -276,63 +275,35 @@ theorem exists_densityCondition_of_lowerDensity {φ : ℂ → ℝ} {ν : Measure
     encard_gridPoints_inter_bigSquare hpts, ENat.toENNReal_coe] at hS
   have hvol : volume (bigSquare r z₀ N j k) = ENNReal.ofReal ((N * r) ^ 2) :=
     volume_bigSquare hr.le z₀ N j k
-  have hne0 : ν (bigSquare r z₀ N j k) ≠ 0 := by
-    refine (lt_of_lt_of_le ?_ (hφ.measure_ge _ (measurableSet_bigSquare r z₀ N j k))).ne'
-    rw [hvol]
-    exact ENNReal.mul_pos (ENNReal.ofReal_pos.2 hφ.hm).ne'
-      (ENNReal.ofReal_pos.2 (by positivity)).ne'
-  have hnetop : ν (bigSquare r z₀ N j k) ≠ ∞ := by
-    refine ne_top_of_le_ne_top ?_ (hφ.measure_le _ (measurableSet_bigSquare r z₀ N j k))
-    rw [hvol]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
+  have hne0 : ν (bigSquare r z₀ N j k) ≠ 0 :=
+    hφ.measure_ne_zero (measurableSet_bigSquare r z₀ N j k)
+      (by rw [hvol]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne')
+  have hnetop : ν (bigSquare r z₀ N j k) ≠ ∞ :=
+    hφ.measure_ne_top (measurableSet_bigSquare r z₀ N j k)
+      (by rw [hvol]; exact ENNReal.ofReal_ne_top)
   exact (ENNReal.le_div_iff_mul_le (Or.inl hne0) (Or.inl hnetop)).2 hS
 
 /-! ## The centres of the heavy squares form a sampling sequence -/
 
-/-- Absorption in `ℝ≥0∞`: if `x ≤ a + e x` with `x < ∞` and `e ≤ 1/2`, then `x ≤ 2 a`. -/
-private theorem le_two_mul_of_le_add_mul {x a e : ℝ≥0∞} (hx : x ≠ ∞) (he : e ≤ 2⁻¹)
-    (h : x ≤ a + e * x) : x ≤ 2 * a := by
-  have h1 : x ≤ a + x / 2 := by
-    refine h.trans (add_le_add le_rfl ?_)
-    rw [ENNReal.div_eq_inv_mul]
-    gcongr
-  have h2 : x / 2 ≤ a := by
-    rw [← ENNReal.sub_half hx]
-    exact tsub_le_iff_right.2 h1
-  calc x = 2 * (x / 2) := (ENNReal.mul_div_cancel two_ne_zero ENNReal.ofNat_ne_top).symm
-    _ ≤ 2 * a := by gcongr
-
 /-- The first smallness condition: `X r ≤ 1/4` for `r ≤ 1 / (4 X + 2)` (`X = K K₄ C`). -/
 private theorem coe_mul_ofReal_le_quarter (X : ℝ≥0) {r : ℝ} (hr : r ≤ 1 / (4 * X + 2)) :
     (X : ℝ≥0∞) * ENNReal.ofReal r ≤ 4⁻¹ := by
-  have hX : (0 : ℝ) ≤ X := X.2
-  have h : (X : ℝ) * r ≤ 1 / 4 := by
-    calc (X : ℝ) * r ≤ X * (1 / (4 * X + 2)) := mul_le_mul_of_nonneg_left hr hX
-      _ ≤ 1 / 4 := by
-        rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-        linarith
-  calc (X : ℝ≥0∞) * ENNReal.ofReal r = ENNReal.ofReal (X * r) := by
-        rw [ENNReal.ofReal_mul hX, ENNReal.ofReal_coe_nnreal]
-    _ ≤ ENNReal.ofReal (1 / 4) := ENNReal.ofReal_le_ofReal h
-    _ = 4⁻¹ := by
-        rw [one_div, ENNReal.ofReal_inv_of_pos (by norm_num), ENNReal.ofReal_ofNat]
+  refine coe_mul_ofReal_le_inv ?_
+  calc (X : ℝ) * r ≤ X * (1 / (4 * X + 2)) := mul_le_mul_of_nonneg_left hr X.2
+    _ ≤ 1 / 4 := by
+      rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+      linarith
 
 /-- The second smallness condition: `Y (16 / r²) δ ≤ 1/4` for `δ = r² / (64 Y + 1)`
 (`Y = K K₃`). -/
 private theorem coe_mul_ofReal_div_le_quarter (Y : ℝ≥0) {r : ℝ} (hr : 0 < r) :
     (Y : ℝ≥0∞) * (ENNReal.ofReal (16 / r ^ 2) * ENNReal.ofReal (r ^ 2 / (64 * Y + 1))) ≤ 4⁻¹ := by
-  have hY : (0 : ℝ) ≤ Y := Y.2
-  have h : (Y : ℝ) * (16 / r ^ 2 * (r ^ 2 / (64 * Y + 1))) ≤ 1 / 4 := by
-    have e : 16 / r ^ 2 * (r ^ 2 / (64 * Y + 1)) = 16 / (64 * (Y : ℝ) + 1) := by
-      field_simp
-    rw [e, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
-    linarith
-  calc (Y : ℝ≥0∞) * (ENNReal.ofReal (16 / r ^ 2) * ENNReal.ofReal (r ^ 2 / (64 * Y + 1)))
-      = ENNReal.ofReal (Y * (16 / r ^ 2 * (r ^ 2 / (64 * Y + 1)))) := by
-        rw [ENNReal.ofReal_mul hY, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_coe_nnreal]
-    _ ≤ ENNReal.ofReal (1 / 4) := ENNReal.ofReal_le_ofReal h
-    _ = 4⁻¹ := by
-        rw [one_div, ENNReal.ofReal_inv_of_pos (by norm_num), ENNReal.ofReal_ofNat]
+  rw [← ENNReal.ofReal_mul (by positivity)]
+  refine coe_mul_ofReal_le_inv ?_
+  have e : 16 / r ^ 2 * (r ^ 2 / (64 * Y + 1)) = 16 / (64 * (Y : ℝ) + 1) := by
+    field_simp
+  rw [e, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
+  linarith [Y.2]
 
 /-- **The centres of the heavy squares form a sampling sequence** (pp. 564–565).  Let `μ` be a
 sampling measure with constant `K`, and `μ(D(z,1)) ≤ C`.  There is `r₀ > 0` (depending on `K`, `C`,
@@ -364,11 +335,7 @@ theorem exists_isSamplingSeq_heavyCentres {φ : ℂ → ℝ} {ν : Measure ℂ} 
   set Γ := gridPoints (gridCenter r z₀) H
   have hpts : ∀ jk ∈ H, gridCenter r z₀ jk.1 jk.2 ∈ gridSquare r z₀ jk.1 jk.2 :=
     fun jk _ ↦ gridCenter_mem_gridSquare hr z₀ jk.1 jk.2
-  have hsqrt : √2 / 2 * r ≤ r := by
-    have h2 : √2 < 2 := by
-      rw [Real.sqrt_lt' two_pos]
-      norm_num
-    nlinarith
+  have hsqrt : √2 / 2 * r ≤ r := by nlinarith [Real.sqrt_two_lt_three_halves]
   have he : (K : ℝ≥0∞) * K₄ * C * ENNReal.ofReal r +
       K * (K₃ * (ENNReal.ofReal (16 / r ^ 2) * ENNReal.ofReal δ)) ≤ 2⁻¹ := by
     have h1 := coe_mul_ofReal_le_quarter (K * K₄ * C) hr₀

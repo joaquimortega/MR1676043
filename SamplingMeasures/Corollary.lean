@@ -175,13 +175,11 @@ theorem densityCondition_volume_restrict {φ : ℂ → ℝ} {ν : Measure ℂ} {
     have hπ := Real.pi_gt_three
     rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
     linarith
-  · refine (lt_of_lt_of_le ?_ (hφ.measure_ge _ (measurableSet_bigSquare r z₀ _ j k))).ne'
-    have hpos : 0 < ((⌈2 * R / r⌉₊ : ℝ) * r) ^ 2 := pow_pos (mul_pos hN0 hr) 2
+  · refine hφ.measure_ne_zero (measurableSet_bigSquare r z₀ _ j k) ?_
     rw [hvol]
-    exact ENNReal.mul_pos (by simp [hφ.hm]) (ENNReal.ofReal_pos.2 hpos).ne'
-  · refine ne_top_of_le_ne_top ?_ (hφ.measure_le _ (measurableSet_bigSquare r z₀ _ j k))
-    rw [hvol]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
+    exact (ENNReal.ofReal_pos.2 (pow_pos (mul_pos hN0 hr) 2)).ne'
+  · exact hφ.measure_ne_top (measurableSet_bigSquare r z₀ _ j k)
+      (by rw [hvol]; exact ENNReal.ofReal_ne_top)
 
 /-! ## The two directions of the Corollary -/
 

@@ -223,14 +223,12 @@ theorem sampling_measure_iff_grid {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : �
         ∃ r : ℝ, 0 < r ∧ ∀ z₀ : ℂ, ∃ (N : ℕ) (δ : ℝ), 0 < δ ∧ DensityCondition ν μ r z₀ N δ := by
   constructor
   · intro hμ
-    refine ⟨(isCarlesonMeasure_iff hφ hp μ).1 ?_, ?_⟩
-    · obtain ⟨K, -, hK⟩ := hμ
-      exact ⟨K, fun f hf ↦ (hK f hf).2⟩
-    · obtain ⟨r₀, hr₀, hδ⟩ := densityCondition_of_isSamplingMeasure hφ hp hμ
-      obtain ⟨δ, hδ0, hN⟩ := hδ r₀ hr₀ le_rfl
-      refine ⟨r₀, hr₀, fun z₀ ↦ ?_⟩
-      obtain ⟨N, -, hN⟩ := hN z₀
-      exact ⟨N, δ, hδ0, hN⟩
+    refine ⟨(isCarlesonMeasure_iff hφ hp μ).1 hμ.isCarlesonMeasure, ?_⟩
+    obtain ⟨r₀, hr₀, hδ⟩ := densityCondition_of_isSamplingMeasure hφ hp hμ
+    obtain ⟨δ, hδ0, hN⟩ := hδ r₀ hr₀ le_rfl
+    refine ⟨r₀, hr₀, fun z₀ ↦ ?_⟩
+    obtain ⟨N, -, hN⟩ := hN z₀
+    exact ⟨N, δ, hδ0, hN⟩
   · rintro ⟨⟨C, hC⟩, r, hr, h⟩
     exact isSamplingMeasure_of_forall_densityCondition hφ hp hC hr h
 

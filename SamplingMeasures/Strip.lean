@@ -32,30 +32,6 @@ noncomputable section
 
 namespace SM
 
-/-! ## Discs of a bounded-Laplacian weight -/
-
-/-- `ν(D(z, R)) ≥ m π R²` for `R ≥ 0`. -/
-private theorem IsBoundedLapWeight.ofReal_mul_le_measure_ball {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
-    (hφ : IsBoundedLapWeight φ ν m M) (z : ℂ) {R : ℝ} (hR : 0 ≤ R) :
-    ENNReal.ofReal (m * Real.pi * R ^ 2) ≤ ν (ball z R) := by
-  refine le_trans (le_of_eq ?_) (hφ.measure_ge _ measurableSet_ball)
-  rw [Complex.volume_ball, ← ENNReal.ofReal_pow hR, ← ENNReal.ofReal_coe_nnreal,
-    NNReal.coe_real_pi, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hφ.hm.le]
-  ring_nf
-
-/-- `ν(D(z, R)) > 0` for `R > 0`. -/
-private theorem IsBoundedLapWeight.measure_ball_ne_zero {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
-    (hφ : IsBoundedLapWeight φ ν m M) (z : ℂ) {R : ℝ} (hR : 0 < R) : ν (ball z R) ≠ 0 := by
-  have hm := hφ.hm
-  exact (lt_of_lt_of_le (ENNReal.ofReal_pos.2 (by positivity))
-    (hφ.ofReal_mul_le_measure_ball z hR.le)).ne'
-
-/-- `ν(D(z, R)) < ∞`. -/
-private theorem IsBoundedLapWeight.measure_ball_ne_top {φ : ℂ → ℝ} {ν : Measure ℂ} {m M : ℝ}
-    (hφ : IsBoundedLapWeight φ ν m M) (z : ℂ) (R : ℝ) : ν (ball z R) ≠ ∞ := by
-  exact ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne)
-    (hφ.measure_le _ measurableSet_ball)
-
 /-! ## Removing points of zero density -/
 
 /-- Removing from `Γ` a set `A` that carries, for every `ε > 0` and all large `R`, at most
@@ -104,20 +80,6 @@ theorem criticalDensity_lt_lowerDensity_diff {ν : Measure ℂ} {Γ A : Set ℂ}
 
 /-! ## Counting separated points in a strip -/
 
-/-- At most `2ρ/h + 2` integers `n` satisfy `⌊(x - ρ)/h⌋ ≤ n ≤ ⌊(x + ρ)/h⌋`. -/
-private theorem card_Icc_floor_le {h : ℝ} (hh : 0 < h) {ρ : ℝ} (hρ : 0 ≤ ρ) (x : ℝ) :
-    ((Finset.Icc ⌊(x - ρ) / h⌋ ⌊(x + ρ) / h⌋).card : ℝ) ≤ 2 * ρ / h + 2 := by
-  have h1 : ⌊(x - ρ) / h⌋ ≤ ⌊(x + ρ) / h⌋ := Int.floor_mono (by gcongr; linarith)
-  have h2 : ((⌊(x + ρ) / h⌋ + 1 - ⌊(x - ρ) / h⌋).toNat : ℤ) =
-      ⌊(x + ρ) / h⌋ + 1 - ⌊(x - ρ) / h⌋ := Int.toNat_of_nonneg (by omega)
-  have h2' : ((⌊(x + ρ) / h⌋ + 1 - ⌊(x - ρ) / h⌋).toNat : ℝ) =
-      (⌊(x + ρ) / h⌋ : ℝ) + 1 - ⌊(x - ρ) / h⌋ := by exact_mod_cast h2
-  have h3 := Int.floor_le ((x + ρ) / h)
-  have h4 := Int.lt_floor_add_one ((x - ρ) / h)
-  have h5 : (x + ρ) / h - (x - ρ) / h = 2 * ρ / h := by ring
-  rw [Int.card_Icc, h2']
-  linarith
-
 /-- A `σ`-separated set inside the rectangle `|Re v - x| ≤ ρ`, `|Im v - y| ≤ w` has at most
 `(4ρ/σ + 2)(4w/σ + 2)` points: distinct points lie in distinct squares of the grid of side
 `σ/2`. -/
@@ -127,9 +89,6 @@ theorem encard_le_of_isSeparated_of_rect {P : Set ℂ} {σ : ℝ} (hσ : 0 < σ)
     (P.encard : ℝ≥0∞) ≤ ENNReal.ofReal ((4 * ρ / σ + 2) * (4 * w / σ + 2)) := by
   set t := σ / 2 with ht
   have ht0 : 0 < t := by positivity
-  have hs2 : √2 < 2 := by
-    rw [Real.sqrt_lt' two_pos]
-    norm_num
   have hinj : InjOn (gridIndex t 0) P := by
     intro a ha b hb hab
     by_contra hne
@@ -138,7 +97,7 @@ theorem encard_le_of_isSeparated_of_rect {P : Set ℂ} {σ : ℝ} (hσ : 0 < σ)
       hab ▸ mem_gridSquare_gridIndex ht0 0 b
     have hd := dist_le_of_mem_gridSquare ha' hb'
     have hs := hsep a ha b hb hne
-    have : √2 * t < σ := by rw [ht]; nlinarith
+    have : √2 * t < σ := by rw [ht]; nlinarith [Real.sqrt_two_lt_three_halves]
     linarith
   set F : Finset (ℤ × ℤ) := Finset.Icc ⌊(x - ρ) / t⌋ ⌊(x + ρ) / t⌋ ×ˢ
     Finset.Icc ⌊(y - w) / t⌋ ⌊(y + w) / t⌋ with hF
