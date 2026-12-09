@@ -4,7 +4,117 @@ Mistakes, gaps, clarifications and possible simplifications found in
 
 > J. Ortega-Cerdà, *Sampling measures*, Publ. Mat. **42** (1998), 559–566
 
-while formalizing it. Page numbers are those of the journal. Entries are numbered N-xx; the
-implementation log (approved changes of frozen statements) is numbered I-xx.
+while formalizing it. Page numbers are those of the journal. `F` stands for `|f|^p e^{-pφ}` and
+`‖f‖^p` for `‖f‖^p_{φ,p} = ∫ F dm`. Entries are numbered N-xx (source) and I-xx (implementation
+log: approved changes of frozen statements). Classification: **E** error, **G** gap,
+**C** clarification, **S** simplification.
 
-(Entries are being collected; see `blueprint/README.md` §§1 and 5 for N-01 – N-06.)
+## Summary
+
+| Entry | Page | Kind | Subject |
+|---|---|---|---|
+| N-01 | 561, 565 | **E** | The "if" direction of the Theorem is false as printed |
+| N-02 | 561 | **E** (fix) | Corrected Theorem: "for every grid of side `r`"; equivalent sequence form |
+| N-03 | 563 | C | The Lemma is not the statement of [OS98]; gradient part |
+| N-04 | 564 | G | `|F(z) − F(w)| ≲ r ∫_{D(z,1)} F` does not follow from the Lemma as stated |
+| N-05 | 559 | C | `m > 0` is implicit |
+| N-06 | 559, 561 | C | Normalisation of `Δ` and of the critical density |
+
+## N-01 (E). The "if" direction of the Theorem (p. 561) is false as printed
+
+**Printed.** "The measure `μ` is a sampling measure if and only if (•) there is a constant `C`
+such that `μ(D(z,1)) ≤ C` for all disks of radius 1; (•) there is an `r > 0` and a grid made out
+of squares of side-length `r`, an integer `N > 0` and a positive `δ > 0` such that
+`inf_S n(S)/∫_S Δφ > 1/(2π)` (1)."
+
+**Counterexample** (`SM.printed_theorem_false`). `φ(z) = |z|²`, so `Δφ ≡ 4` (the classical
+Bargmann–Fock space). Unit grid with a vertex at `0`. Put a unit point mass in each unit square
+`[j, j+1) × [k, k+1)`, at `(j + 1 − ε_{j,k}) + (k + ½) i` if `j` is even and at
+`(j + ε_{j,k}) + (k + ½) i` if `j` is odd, with `ε_{j,k} = 1/(4 + |j| + |k|)`. Let `μ` be the sum of
+these point masses and `B` the set of their positions. Then:
+
+* `μ(D(z,1)) ≤ 9` for all `z`;
+* every little square has mass exactly `1`, so with `r = 1`, `N = 1`, `δ = 1`:
+  `n(S)/∫_S Δφ = 1/4 > 1/(2π)` for every `S`, i.e. (1) holds (it also holds for every `N`, and for
+  the grids of side `1/L` with a vertex at `0`, `L = 1, 2, …`);
+* `μ` is not a sampling measure. Indeed `μ = ∑_{b ∈ B} δ_b`, and if `B` were a sampling sequence,
+  Theorem A would give a uniformly separated `Γ' ⊂ B` with lower density `> 1/(2π) ≈ 0.159`. But
+  the atoms of the squares `(2a, k)` and `(2a+1, k)` are at distance
+  `ε_{2a,k} + ε_{2a+1,k} → 0`, so a `σ`-separated `Γ'` contains at most one atom of each such pair
+  outside a bounded set, and `#(Γ' ∩ D(z,R))/∫_{D(z,R)} Δφ ≤ (R+4)²/(8R²) → 1/8` for discs far away.
+
+**Where the proof fails.** p. 565: "On the other direction the same is true, if `μ₁*` is sampling
+we get `∫ F dm ≲ ∫ F dμ₁* ≲ ∫ F dμ₁ + r ∫ F dm`, and we conclude that `μ₁` is sampling as well."
+The constant implicit in the first `≲` is the sampling constant of `μ₁*`, which depends on `r` (and
+`δ`), so the last term cannot be absorbed by taking `r` small. In the converse direction (p. 564)
+the constant is that of `μ₁`, which is controlled by the constant of `μ` and does not depend on
+`r`; that direction is correct. In the example, for every grid of side `1/L` with a vertex at
+`0`, `μ₁*` is sampling (by Theorem A: the centres of the heavy squares are separated and dense
+enough) while `μ₁ = μ` is not. The remark of p. 562 ("if (1) holds for some `r, N, δ` it also holds
+for an arbitrary small `r`") is true for the refinements of the same grid, but does not help.
+
+Checked by an independent referee (`reviews/rv0_counterexample.md`, §1), who also verified that
+no reading of "a grid" / "squares `S` made out of `N²` little squares" / open or closed squares in
+which the grid is chosen existentially makes the statement true.
+
+## N-02 (E, fix). The corrected Theorem
+
+The statement is false only because the grid is quantified existentially. Two correct forms
+are proved.
+
+**Grid form** (`SM.sampling_measure_iff_grid`): `μ` is a sampling measure if and only if
+`μ(D(z,1)) ≤ C` for all `z` and there is an `r > 0` such that **for every grid** made out of
+squares of side-length `r` there are an integer `N > 0` and a `δ > 0` with (1).
+Moreover, if `μ` is sampling then this holds for every `r ≤ r₀` and with `δ` independent of the
+position of the grid (`SM.densityCondition_of_isSamplingMeasure`; this is the paper's argument of
+pp. 564–565).
+
+**Sequence form** (`SM.sampling_measure_iff`): `μ` is a sampling measure if and only if
+`μ(D(z,1)) ≤ C` for all `z` and there is a uniformly separated sequence `Γ` with
+`liminf_{r→∞} inf_z #(D(z,r) ∩ Γ)/∫_{D(z,r)} Δφ > 1/(2π)` such that
+`inf_{γ ∈ Γ} μ(D(γ, η)) > 0` for every `η > 0`.
+
+**Proofs.** Sequence form, "if": Theorem A makes `Γ` a sampling sequence with some constant `K`;
+by (3.4) of [OS98], moving each point of `Γ` by at most `η₁` changes `∑_Γ F` by at most
+`C η₁ ‖f‖^p`; taking the minimiser `q(γ)` of `F` on the closed disc `D̄(γ, η₁)` (the discs are
+disjoint) gives `∫ F dμ ≥ ∑_γ μ(D̄(γ,η₁)) F(q(γ)) ≥ δ₁ (K⁻¹ − C η₁) ‖f‖^p`. "Only if": discard the
+union `L` of the dyadic squares of side `2^{-k}` with mass `< ε 8^{-k}` (`μ(L ∩ D(w,1)) ≤ 18ε`, so
+`μ|_{Lᶜ}` is still sampling); pick one point of `Lᶜ` in each square of a fine grid; by the paper's
+discretization argument these points form a sampling sequence, and Theorem A extracts `Γ`. Grid
+form, "if": a maximal `σ`-separated subset of `Lᶜ` has, by averaging over the translates of the
+grid, at least `(1 − o(1)) n(S)` points in (a neighbourhood of) every big block `S`, hence lower
+density `> 1/(2π)`; then the sequence form applies.
+
+The Corollary (p. 562) is a direct consequence of the grid form, as the paper says.
+
+## N-03 (C). The Lemma (p. 563) and Lemma 1 of [OS98]
+
+The Lemma is said to be "proved in [OS98]". Lemma 1 of [OS98] has the global norm on the right
+(`|f(z)| e^{-φ(z)} ≲ ‖f‖`, `|∇(|f| e^{-φ})(z)| ≲ ‖f‖`); the local form with
+`∫_{D(z,1)} |f|^p e^{-pφ}` used here is what the proof in [OS98] gives, and it is the form needed
+for the Fubini arguments of pp. 563–565. It is proved here (`SM.lemma_pointwise`,
+`SM.lemma_lipschitz`, `SM.lemma_grad`) from the local estimates of the formalization of [OS98].
+The gradient makes sense where `φ` is differentiable; the formal statement is a Lipschitz
+estimate, valid for every `φ` with `m ≤ Δφ ≤ M` and at zeros of `f`.
+
+## N-04 (G). p. 564: the oscillation estimate
+
+"We know that if `|z − w| ≤ r < 1/2` then `||f(z)|^p e^{-pφ(z)} − |f(w)|^p e^{-pφ(w)}| ≲
+r ∫_{D(z,1)} |f(x)|^p e^{-pφ(x)} dm(x)`, because of the inequality for the gradient in the lemma."
+Integrating the gradient bound of the Lemma along the segment `[z, w]` gives the integral over
+`∪_{ζ ∈ [z,w]} D(ζ,1) ⊂ D(z, 3/2)`, not over `D(z,1)`; moreover the Lemma requires `f(ζ) ≠ 0`, and
+for `p = 1` the function `|f|^p e^{-pφ}` is not differentiable at the zeros of `f`. The estimate
+as printed is nevertheless true (the Lemma holds with any radius in place of `1`, and
+`|f|^p e^{-pφ}` is locally Lipschitz); it is proved directly (`SM.lemma_lipschitz`).
+
+## N-05 (C). p. 559: `m > 0`
+
+"Given a subharmonic function `φ`, under the restriction `m < Δφ < M`": `m > 0` is needed (and
+assumed in [OS98]). The formal hypothesis is `0 < m`, `m · dm ≤ Δφ ≤ M · dm`.
+
+## N-06 (C). Normalisation
+
+Here `Δ` is the standard Laplacian and the critical density is `1/(2π)` (for `φ = |z|²`, `p = 2`:
+`Δφ = 4` and the critical number of points per unit area is `2/π`, as in Seip's theorem). In [OS98]
+`Δ` denotes `∂²/∂z∂z̄ = Δ/4` and the critical density is `2/π`. The two agree
+(`SM.theoremA` is derived from `BD.theorem1` through this change of normalisation).
