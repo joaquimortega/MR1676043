@@ -31,6 +31,8 @@ log: approved changes of frozen statements). Classification: **E** error, **G** 
 | N-16 | 562 | C | "We can also pick an arbitrary big `N`": every multiple of `N`, not every `N' ≥ N` |
 | N-17 | 562, 566 | T | References: Janson–Peetre–Rochberg; Logvinenko and Sereda |
 | N-18 | 562 | C | The strip remark |
+| N-19 | 565 | G | From the disc density of Theorem A to the square counts of (1) |
+| N-20 | 564–565 | C/S | Order of the constants; one absorption suffices |
 
 ## N-01 (E). The "if" direction of the Theorem (p. 561) is false as printed
 
@@ -242,4 +244,27 @@ it will remain a sampling measure": true for every strip of finite width in any 
 condition, i.e. on the corrected Theorem (N-01, N-02). In the sequence form the proof is short:
 remove from `Γ` the points within distance `1` of the strip; a uniformly separated sequence has
 `O(R)` points in `D(z,R)` within a strip of fixed width, which does not change its lower density.
+
+## N-19 (G). p. 565: from discs to squares
+
+"we get the theorem thanks to the characterization of the sampling sequences (Theorem A)":
+Theorem A gives the lower density of the heavy centres `Γ` in terms of *discs*, while (1) counts
+heavy squares in *big squares*. The passage (announced on p. 561 with a reference to [Lan67]) is
+not written. It needs `m ≤ Δφ ≤ M` and an averaging over the centres of the discs: if
+`#(Γ ∩ D(z,R)) ≥ c ∫_{D(z,R)} Δφ` for all `z`, integrating over the centres `z` with
+`D(z,R) ⊂ S` gives `n(S) = #(Γ ∩ S) ≥ c (1 − 8MR/(mNr)) ∫_S Δφ` (Tonelli). Packing `S` with
+disjoint discs of one radius does not work (it leaves a fixed proportion of `S` uncovered).
+`N` depends on the position of the grid (through `R`); `δ` does not
+(`SM.exists_densityCondition_of_lowerDensity`).
+
+## N-20 (C/S). pp. 564–565: order of the constants
+
+The constants are chosen in the order: the sampling constant `K` of `μ`; `C = sup_z μ(D(z,1))`;
+`r₀ = r₀(K, C, M, p)`; for `r ≤ r₀`, `δ = c(K, M, p) r²`; then `N`, depending on the grid. The paper
+chooses `δ` "small with respect to `r`" and then `r` small; this is consistent because the
+discretization error `K₄ C r ‖f‖^p` does not depend on `δ`. Hence (1) holds for every grid of side
+`r ≤ r₀` at every position, with the same `δ` (the "Moreover" of N-02). Simplification: the
+intermediate claims "`μ₁` is sampling" and "`μ₁*` is sampling" are not needed; one absorption of
+`(Cδ/r² + C r) ‖f‖^p` suffices, and only the upper bound `μ₁(s) ≤ C` of the weights is used (the
+Carleson inequality for `Γ` holds because it has one point per square).
 
