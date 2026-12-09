@@ -1,0 +1,27 @@
+{
+  "challenge_module": "SMChallenge",
+  "solution_module": "SMSolution",
+  "theorem_names": [
+    "SM.theoremA",
+    "SM.lemma_pointwise",
+    "SM.lemma_lipschitz",
+    "SM.lemma_grad",
+    "SM.weightedIntegral_le_of_ball_le",
+    "SM.isCarlesonMeasure_iff",
+    "SM.densityCondition_of_isSamplingMeasure",
+    "SM.isBoundedLapWeight_normSq",
+    "SM.printed_theorem_false",
+    "SM.isSamplingMeasure_of_forall_densityCondition",
+    "SM.sampling_measure_iff_grid",
+    "SM.isSamplingMeasure_of_concentration",
+    "SM.exists_concentration_of_isSamplingMeasure",
+    "SM.sampling_measure_iff",
+    "SM.corollary_JPR",
+    "SM.isSamplingMeasure_restrict_compl_strip"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
