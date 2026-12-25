@@ -73,7 +73,7 @@ theorem pairwise_disjoint_ball_of_separated {Γ : Set ℂ} {σ η : ℝ}
     Pairwise (Disjoint on fun γ : Γ ↦ ball (γ : ℂ) η) := by
   intro a b hab
   refine ball_disjoint_ball ?_
-  have h := hsep a a.2 b b.2 (Subtype.coe_injective.ne hab)
+  have h := hsep a a.property b b.property (Subtype.coe_injective.ne hab)
   linarith
 
 /-- If the discs `D(γ, η)`, `γ ∈ Γ`, are pairwise disjoint and have `μ`-mass at least `δ`, and
@@ -99,7 +99,7 @@ theorem mul_tsum_le_weightedIntegral {Γ : Set ℂ} (hΓ : Γ.Countable) {η : �
       ≤ ENNReal.ofReal (‖f (q γ)‖ ^ p * Real.exp (-p * φ (q γ))) * μ (ball (γ : ℂ) η) := by
         rw [mul_comm]
         gcongr
-        exact hδ γ γ.2
+        exact hδ γ γ.property
     _ = ∫⁻ _ in ball (γ : ℂ) η, ENNReal.ofReal (‖f (q γ)‖ ^ p * Real.exp (-p * φ (q γ))) ∂μ :=
         (setLIntegral_const _ _).symm
     _ ≤ ∫⁻ z in ball (γ : ℂ) η, ENNReal.ofReal (‖f z‖ ^ p * Real.exp (-p * φ z)) ∂μ :=

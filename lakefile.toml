@@ -10,7 +10,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
 
 # Vendored, unchanged: the formalization of Ortega-Cerdà–Seip, "Beurling-type density theorems for
 # weighted L^p spaces of entire functions" (J. Analyse Math. 75 (1998), MR1655834,

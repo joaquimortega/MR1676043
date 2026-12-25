@@ -1,6 +1,6 @@
 # Checking the main results with comparator
 
-[comparator](https://github.com/leanprover/comparator) is a trustworthy judge for Lean proofs; Lean v4.36 ships it
+[comparator](https://github.com/leanprover/comparator) is a trustworthy judge for Lean proofs; Lean ships it (since v4.36)
 as `lake comparator`. For every theorem listed in `config.json` it checks that:
 1. it is stated in `SMSolution` exactly as in `SMChallenge`, and every declaration used in the statements (here:
    the definitions of `SamplingMeasures/Defs.lean`) coincides;
@@ -49,7 +49,7 @@ outside the project, which would dangle inside the sandbox; `scripts/bwrap-pkgs`
 adds a read-only bind of the symlink target. Without such a symlink, plain
 `lake comparator --config comparator/config.json` suffices.
 
-**Result (2026-12-09, Lean v4.36.0, Mathlib v4.36.0, on the final tree after the quality pass): all 17
+**Result (2026-12-25, Lean v4.37.0-rc2, Mathlib `a7bad5a`; before, 2026-12-09 with Lean and Mathlib v4.36.0): all 17
 theorems accepted.** `last_run.log` ends with:
 
 ```

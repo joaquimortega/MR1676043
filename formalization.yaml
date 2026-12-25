@@ -120,9 +120,9 @@ status:
     points μ has mass at every scale) are proved. Not formalized: the analogues for the
     Paley–Wiener space, the weighted Bergman spaces and several variables (pp. 560, 562: prose
     claims without statements), and the remark that (1) persists on finer grids (NOTEBOOK N-14).
-    5,330 lines in SamplingMeasures/ (18 files, 321 declarations) plus 33,940 lines vendored
-    unchanged from MR1655834 (BeurlingDensity/, BerndtssonOrtegaCerda/); no sorry, no axiom, no
-    native_decide; warning-free build with Lean/Mathlib v4.36.0 and the Mathlib standard linter
+    5,330 lines in SamplingMeasures/ (18 files, 321 declarations) plus 34,065 lines vendored
+    from MR1655834 (BeurlingDensity/, BerndtssonOrtegaCerda/); no sorry, no axiom, no
+    native_decide; warning-free build with Lean v4.37.0-rc2, Mathlib a7bad5a and the Mathlib standard linter
     set; 17 main theorems checked by lake comparator (final Tau Ceti quality pass, see README).
   sorry_count: 0
   sorry_in_definitions: 0

@@ -102,7 +102,7 @@ several variables (pp. 560, 562: prose claims without statements), and the remar
 |---|---|
 | `SamplingMeasures/Defs.lean` | Every definition used in the main statements (imports only Mathlib; copied verbatim into `SMChallenge.lean`). |
 | `SamplingMeasures/*.lean` | The modules M01–M10 (see `blueprint/README.md`); `Main.lean` imports every module with a main result. |
-| `BeurlingDensity/`, `BerndtssonOrtegaCerda/` | Vendored, unchanged, from [MR1655834](https://github.com/joaquimortega/MR1655834) (see `VENDORED.md`). |
+| `BeurlingDensity/`, `BerndtssonOrtegaCerda/` | Vendored from [MR1655834](https://github.com/joaquimortega/MR1655834) (see `VENDORED.md`). |
 | `blueprint/` | The design (`README.md`, with the statements pinned before the implementation), one document per module with detailed proofs, and the guides given to the agents. |
 | `reviews/` | The independent referee reports: the counterexample and the corrected Theorem (rv0), the definitions and main statements (rv1), the corrected paper (rv2). |
 | `NOTEBOOK.md` | Errors, gaps, clarifications and simplifications found in the paper. |
@@ -114,7 +114,7 @@ several variables (pp. 560, 562: prose claims without statements), and the remar
 ## Building and checking
 
 ```sh
-lake exe cache get                         # prebuilt Mathlib (Lean v4.36.0 / Mathlib v4.36.0)
+lake exe cache get                         # prebuilt Mathlib (Lean v4.37.0-rc2 / Mathlib a7bad5a)
 lake build                                 # SamplingMeasures and the vendored libraries
 python3 scripts/extract_statements.py      # comparator/statements.lean from the project
 python3 scripts/make_challenge.py          # SMChallenge.lean and comparator/config.json
@@ -124,7 +124,7 @@ lake comparator --config comparator/config.json
 ## Quality pass (Tau Ceti filters)
 
 Final pass on the completed formalization (details: `blueprint/QUALITY_PASS.md`). Mechanical
-filters, all passing on the final tree:
+filters, all passing on the final tree (run again after the port to Lean v4.37.0-rc2):
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` / `_h`
   workarounds in `SamplingMeasures/`; axioms of the 17 main results: `propext`,
@@ -133,7 +133,7 @@ filters, all passing on the final tree:
   0 errors, 0 warnings (only the 17 intended `sorry` warnings of `SMChallenge.lean`);
 - Mathlib environment linters (`#lint in SamplingMeasures`): 0 errors in 321 declarations;
 - every file has a copyright header and a module docstring; no line over 100 characters; no
-  declaration over 100 lines; 5,330 lines in 18 files (plus 33,940 vendored).
+  declaration over 100 lines; 5,330 lines in 18 files (plus 34,065 vendored).
 
 Q1–Q5: library duplicates replaced by Mathlib or vendored lemmas; project duplicates (absorption
 lemmas, rectangle areas, `countMeasure` evaluation, disc masses of bounded-Laplacian weights)

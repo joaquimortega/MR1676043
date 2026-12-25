@@ -289,7 +289,7 @@ theorem exists_densityCondition_of_lowerDensity {φ : ℂ → ℝ} {ν : Measure
 private theorem coe_mul_ofReal_le_quarter (X : ℝ≥0) {r : ℝ} (hr : r ≤ 1 / (4 * X + 2)) :
     (X : ℝ≥0∞) * ENNReal.ofReal r ≤ 4⁻¹ := by
   refine coe_mul_ofReal_le_inv ?_
-  calc (X : ℝ) * r ≤ X * (1 / (4 * X + 2)) := mul_le_mul_of_nonneg_left hr X.2
+  calc (X : ℝ) * r ≤ X * (1 / (4 * X + 2)) := mul_le_mul_of_nonneg_left hr X.property
     _ ≤ 1 / 4 := by
       rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
       linarith
@@ -303,7 +303,7 @@ private theorem coe_mul_ofReal_div_le_quarter (Y : ℝ≥0) {r : ℝ} (hr : 0 < 
   have e : 16 / r ^ 2 * (r ^ 2 / (64 * Y + 1)) = 16 / (64 * (Y : ℝ) + 1) := by
     field_simp
   rw [e, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
-  linarith [Y.2]
+  linarith [Y.property]
 
 /-- **The centres of the heavy squares form a sampling sequence** (pp. 564–565).  Let `μ` be a
 sampling measure with constant `K`, and `μ(D(z,1)) ≤ C`.  There is `r₀ > 0` (depending on `K`, `C`,

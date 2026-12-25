@@ -733,11 +733,11 @@ theorem tsum_gridSquare_mul_le {μ : Measure ℂ} {I : Set (ℤ × ℤ)} {pts : 
     by_contra hnot
     exact hjk (by simp [hI jk hnot])
   calc ∑' jk : ℤ × ℤ, μ (gridSquare r z₀ jk.1 jk.2) * G (pts jk.1 jk.2)
-      = ∑' jk : I, μ (gridSquare r z₀ jk.1.1 jk.1.2) * G (pts jk.1.1 jk.1.2) :=
+      = ∑' jk : I, μ (gridSquare r z₀ jk.val.1 jk.val.2) * G (pts jk.val.1 jk.val.2) :=
         (tsum_subtype_eq_of_support_subset hsupp).symm
-    _ ≤ ∑' jk : I, C * G (pts jk.1.1 jk.1.2) :=
-        tsum_le_tsum fun jk ↦ mul_le_mul_left (hC jk.1 jk.2) _
-    _ = C * ∑' jk : I, G (pts jk.1.1 jk.1.2) := ENNReal.tsum_mul_left
+    _ ≤ ∑' jk : I, C * G (pts jk.val.1 jk.val.2) :=
+        tsum_le_tsum fun jk ↦ mul_le_mul_left (hC jk.val jk.property) _
+    _ = C * ∑' jk : I, G (pts jk.val.1 jk.val.2) := ENNReal.tsum_mul_left
     _ = C * ∑' γ : gridPoints pts I, G γ := by
         rw [gridPoints, tsum_image G (injOn_gridPoints hpts)]
 
@@ -749,11 +749,11 @@ theorem le_tsum_gridSquare_mul {μ : Measure ℂ} {I : Set (ℤ × ℤ)} {pts : 
     δ * ∑' γ : gridPoints pts I, G γ ≤
       ∑' jk : ℤ × ℤ, μ (gridSquare r z₀ jk.1 jk.2) * G (pts jk.1 jk.2) := by
   calc δ * ∑' γ : gridPoints pts I, G γ
-      = δ * ∑' jk : I, G (pts jk.1.1 jk.1.2) := by
+      = δ * ∑' jk : I, G (pts jk.val.1 jk.val.2) := by
         rw [gridPoints, tsum_image G (injOn_gridPoints hpts)]
-    _ = ∑' jk : I, δ * G (pts jk.1.1 jk.1.2) := ENNReal.tsum_mul_left.symm
-    _ ≤ ∑' jk : I, μ (gridSquare r z₀ jk.1.1 jk.1.2) * G (pts jk.1.1 jk.1.2) :=
-        tsum_le_tsum fun jk ↦ mul_le_mul_left (hδ jk.1 jk.2) _
+    _ = ∑' jk : I, δ * G (pts jk.val.1 jk.val.2) := ENNReal.tsum_mul_left.symm
+    _ ≤ ∑' jk : I, μ (gridSquare r z₀ jk.val.1 jk.val.2) * G (pts jk.val.1 jk.val.2) :=
+        tsum_le_tsum fun jk ↦ mul_le_mul_left (hδ jk.val jk.property) _
     _ ≤ ∑' jk : ℤ × ℤ, μ (gridSquare r z₀ jk.1 jk.2) * G (pts jk.1 jk.2) :=
         tsum_comp_le_tsum_of_injective Subtype.val_injective
           fun jk : ℤ × ℤ ↦ μ (gridSquare r z₀ jk.1 jk.2) * G (pts jk.1 jk.2)

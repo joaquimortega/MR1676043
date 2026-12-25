@@ -11,7 +11,6 @@ them.
    messages ending in the two lines
 
        Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-       Claude-Session: https://claude.ai/code/session_01EGoLKwjapLJP23Xntb4gxS
 
    Do not push, do not merge. **Stage files by name** (`git add SamplingMeasures/…`,
    `git add blueprint/Mxx_….md`); never `git add -A` or `git add .`; never commit `literature` (a symlink to

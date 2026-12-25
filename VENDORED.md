@@ -1,11 +1,11 @@
 # Vendored libraries
 
-Two Lean libraries are vendored, **unchanged**, from the companion project
+Two Lean libraries are vendored from the companion project
 
 > J. Ortega-Cerdà, K. Seip, *Beurling-type density theorems for weighted `L^p` spaces of entire
 > functions*, J. Analyse Math. **75** (1998), 247–266 (MR1655834) — formalization at
 > `github.com/joaquimortega/MR1655834`, commit `e116d8e23b46dac4e85c63e5bbdd9c0ea6ead54d`
-> (same author, Apache-2.0, Lean v4.36.0 / Mathlib v4.36.0).
+> (same author, Apache-2.0), with the port to Lean v4.37.0-rc2 / Mathlib `a7bad5a` of 25 December 2026 (see the last section).
 
 This is reference [OS98] of *Sampling measures*: the paper quotes from it Theorem A (the
 description of the sampling sequences of `𝓕^p_φ`) and the Lemma of p. 563.
@@ -16,7 +16,7 @@ description of the sampling sequences of `𝓕^p_φ`) and the Lemma of p. 563.
 | `BerndtssonOrtegaCerda/` (17 files) | `BOC` | the plane subset of the formalization of Berndtsson–Ortega-Cerdà (1995, MR1340337) that [OS98] itself vendors; see `BerndtssonOrtegaCerda/VENDORED.md` |
 
 Obtained with `git archive e116d8e BeurlingDensity BerndtssonOrtegaCerda BeurlingDensity.lean
-BerndtssonOrtegaCerda.lean`.  No file was edited.
+BerndtssonOrtegaCerda.lean`.  No file was edited until the port to Lean v4.37.0-rc2.
 
 ## What is used
 
@@ -36,3 +36,9 @@ Laplacian, critical density `1/(2π)`, `p`-th powers of norms, real exponent `p`
   `BOC.IsSeparated.countable`.
 
 The vendored libraries are outside the quality pass of this project (they had their own).
+
+## Port to Lean v4.37.0-rc2 (25 December 2026)
+
+The two libraries are the copies of MR1655834 after its own port to Lean v4.37.0-rc2 / Mathlib `a7bad5a`. No statement of a main
+theorem and no definition changed; the changes are listed in section 4 of the `NOTEBOOK.md` of that project and in
+`BerndtssonOrtegaCerda/VENDORED.md`.

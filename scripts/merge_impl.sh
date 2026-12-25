@@ -11,8 +11,7 @@ if git diff --name-only main...$prefix/$t | grep -qE '^(literature|fixed|Beurlin
 git merge -q --squash $prefix/$t
 git commit -q -m "$msg
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01EGoLKwjapLJP23Xntb4gxS"
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 [ -f literature/sampling2.tex ] || { echo "LITERATURE MISSING"; exit 1; }
 lake build SamplingMeasures 2>&1 | grep -v "declaration uses .sorry." | grep -iE "warning|error" | head -5 || true
 lake build SamplingMeasures 2>&1 | tail -1

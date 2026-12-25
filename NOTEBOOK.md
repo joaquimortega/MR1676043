@@ -301,3 +301,5 @@ the coordinator, in the following cases.
 - **I-05. Quality pass.** No main statement changed; 14 helper declarations were removed or moved
   (list and reasons in `blueprint/QUALITY_PASS.md`).
 
+- **I-06. Port to Lean v4.37.0-rc2** (25 December 2026; Mathlib `a7bad5a`). No statement of a main theorem and no definition
+  changed: `SMChallenge.lean` is the same file.
